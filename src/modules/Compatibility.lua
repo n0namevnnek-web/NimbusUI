@@ -84,6 +84,11 @@ local function decorateControl(control)
 end
 
 local function createControl(native, self, cfg)
+    -- Descriptions on interactive controls are shown on demand.
+    if cfg.__Kind ~= "Paragraph" then
+        cfg.Tooltip = cfg.Tooltip or cfg.Description or cfg.Desc
+        cfg.Desc, cfg.Description = nil, nil
+    end
     local listeners = {}
     local callback = cfg.Callback
     cfg.Callback = function(...)
@@ -126,7 +131,9 @@ local function decorateContainer(container)
         if type(container[method]) == "function" then
             local native = container[method]
             container[method] = function(self, cfg)
-                return createControl(native, self, cfg or {})
+                cfg = cfg or {}
+                cfg.__Kind = name
+                return createControl(native, self, cfg)
             end
             container["Add" .. name] = function(self, flag, config)
                 local cfg = options(flag, config)
@@ -139,6 +146,7 @@ local function decorateContainer(container)
                     cfg.Step = cfg.Step or (cfg.Rounding and 10 ^ -cfg.Rounding) or 1
                 end
                 cfg.SearchBarEnabled = cfg.SearchBarEnabled or cfg.Search or false
+                cfg.__Kind = name
                 return createControl(native, self, cfg)
             end
         end

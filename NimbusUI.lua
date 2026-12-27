@@ -4270,7 +4270,7 @@ New=a.m().New
 return[[
 {
   "name": "nimbus-ui",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "main": "./NimbusUI.lua",
   "repository": "https://github.com/n0namevnnek-web/NimbusUI",
   "author": "Footagesus",
@@ -7602,6 +7602,72 @@ end
 
 
 return aa end function a.G():typeof(__modImpl())local aa=a.cache.G if not aa then aa={c=__modImpl()}a.cache.G=aa end return aa.c end end do local function __modImpl()
+local aa=a.f()
+local ab=aa.New
+local ac={}
+local ad=setmetatable({},{__mode="k"})
+
+local function popupFor(ae)
+local af=ad[ae]
+if af and af.Parent then return af end
+af=ab("Frame",{Name="ControlHint",Parent=ae,Size=UDim2.fromOffset(280,0),
+AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.fromRGB(29,30,33),
+BorderSizePixel=0,Visible=false,ZIndex=100})
+ab("UICorner",{Parent=af,CornerRadius=UDim.new(0,9)})
+ab("UIStroke",{Parent=af,Color=Color3.fromRGB(83,85,91),Transparency=.35})
+ab("UIPadding",{Parent=af,PaddingTop=UDim.new(0,10),PaddingBottom=UDim.new(0,10),
+PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)})
+ab("TextLabel",{Name="HintText",Parent=af,Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,TextWrapped=true,
+TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,
+FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),TextSize=13,
+TextColor3=Color3.fromRGB(234,235,239),ZIndex=101})
+ad[ae]=af
+return af
+end
+
+function ac.Attach(ae,af,ag)
+if type(af)~="string"or af==""or not ag then return end
+local ah=ab("TextButton",{Name="HintIcon",Parent=ae,Size=UDim2.fromOffset(17,17),
+AnchorPoint=Vector2.new(0,.5),BackgroundColor3=Color3.fromRGB(53,55,61),
+Text="!",TextColor3=Color3.fromRGB(225,227,232),TextSize=12,
+FontFace=Font.new(aa.Font,Enum.FontWeight.Bold),BorderSizePixel=0,AutoButtonColor=false})
+ab("UICorner",{Parent=ah,CornerRadius=UDim.new(1,0)})
+local function place()
+ah.Position=UDim2.new(0,math.max(0,math.min(ae.TextBounds.X+6,ae.AbsoluteSize.X-18)),.5,0)
+end
+place()
+ae:GetPropertyChangedSignal"TextBounds":Connect(place)
+ae:GetPropertyChangedSignal"AbsoluteSize":Connect(place)
+local ai,aj=0
+local function hide()
+ai+=1
+if aj and aj.Parent then aj.Visible=false end
+aj=nil
+end
+local function show()
+if not ah.Parent then return end
+aj=popupFor(ag)
+aj.HintText.Text=af
+local ak=ah.AbsolutePosition
+local al=workspace.CurrentCamera
+local am=al and al.ViewportSize or Vector2.new(800,600)
+local an=math.max(50,aj.AbsoluteSize.Y)
+aj.Position=UDim2.fromOffset(math.clamp(ak.X,4,math.max(4,am.X-284)),
+math.clamp(ak.Y+23,4,math.max(4,am.Y-an-4)))
+aj.Visible=true
+end
+ah.MouseEnter:Connect(function()
+ai+=1
+local ak=ai
+task.delay(.25,function()if ai==ak then show()end end)
+end)
+ah.MouseLeave:Connect(hide)
+ah.Activated:Connect(function()if aj then hide()else show()end end)
+ah.Destroying:Connect(hide)
+end
+return ac end function a.H():typeof(__modImpl())local aa=a.cache.H if not aa then aa={c=__modImpl()}a.cache.H=aa end return aa.c end end do local function __modImpl()
+
 game:GetService"ReplicatedStorage"
 local aa=a.f()
 local ab=aa.New
@@ -7766,6 +7832,9 @@ end
 
 ah.UIElements.Title=ar
 ah.UIElements.Desc=as
+if ag.ParentConfig and ag.ParentConfig.Tooltip and ag.ParentConfig.WindUI then a.H()
+.Attach(ar,ag.ParentConfig.Tooltip,ag.ParentConfig.WindUI.TooltipGui)
+end
 
 ah.UIElements.Container=ab("Frame",{
 Size=UDim2.new(1,0,1,0),
@@ -8316,7 +8385,7 @@ end
 
 
 return ah
-end end function a.H():typeof(__modImpl())local aa=a.cache.H if not aa then aa={c=__modImpl()}a.cache.H=aa end return aa.c end end do local function __modImpl()
+end end function a.I():typeof(__modImpl())local aa=a.cache.I if not aa then aa={c=__modImpl()}a.cache.I=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()
 local ab=aa.New
@@ -8338,7 +8407,7 @@ Desc=af.Desc or nil,
 
 Locked=af.Locked or false,
 }
-local ah=a.H()(af)
+local ah=a.I()(af)
 
 ag.ParagraphFrame=ah
 if af.Buttons and#af.Buttons>0 then
@@ -8373,7 +8442,7 @@ end
 return ag.__type,ag
 end
 
-return ac end function a.I():typeof(__modImpl())local aa=a.cache.I if not aa then aa={c=__modImpl()}a.cache.I=aa end return aa.c end end do local function __modImpl()
+return ac end function a.J():typeof(__modImpl())local aa=a.cache.J if not aa then aa={c=__modImpl()}a.cache.J=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()
 local ab=aa.New
@@ -8426,7 +8495,7 @@ SetVisible=function(aj,ak)ah.Visible=ak==true end,
 Destroy=function()ah:Destroy()end}
 end
 
-return ac end function a.J():typeof(__modImpl())local aa=a.cache.J if not aa then aa={c=__modImpl()}a.cache.J=aa end return aa.c end end do local function __modImpl()
+return ac end function a.K():typeof(__modImpl())local aa=a.cache.K if not aa then aa={c=__modImpl()}a.cache.K=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()
 local ab=game:GetService"HttpService"
@@ -8560,7 +8629,7 @@ ah.DiscordFrame=ax
 refresh()
 return ah.__type,ah
 end
-return ac end function a.K():typeof(__modImpl())local aa=a.cache.K if not aa then aa={c=__modImpl()}a.cache.K=aa end return aa.c end end do local function __modImpl()
+return ac end function a.L():typeof(__modImpl())local aa=a.cache.L if not aa then aa={c=__modImpl()}a.cache.L=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()local ab=
 aa.New
@@ -8586,7 +8655,7 @@ UIElements={},
 
 local ag=true
 
-af.ButtonFrame=a.H(){
+af.ButtonFrame=a.I(){
 Title=af.Title,
 Desc=af.Desc,
 Parent=ae.Parent,
@@ -8669,7 +8738,7 @@ end)
 return af.__type,af
 end
 
-return ac end function a.L():typeof(__modImpl())local aa=a.cache.L if not aa then aa={c=__modImpl()}a.cache.L=aa end return aa.c end end do local function __modImpl()
+return ac end function a.M():typeof(__modImpl())local aa=a.cache.M if not aa then aa={c=__modImpl()}a.cache.M=aa end return aa.c end end do local function __modImpl()
 
 local aa={}
 
@@ -9091,7 +9160,7 @@ end
 return ap,am
 end
 
-return aa end function a.M():typeof(__modImpl())local aa=a.cache.M if not aa then aa={c=__modImpl()}a.cache.M=aa end return aa.c end end do local function __modImpl()
+return aa end function a.N():typeof(__modImpl())local aa=a.cache.N if not aa then aa={c=__modImpl()}a.cache.N=aa end return aa.c end end do local function __modImpl()
 
 local aa={}
 
@@ -9197,14 +9266,14 @@ return an,ak
 end
 
 
-return aa end function a.N():typeof(__modImpl())local aa=a.cache.N if not aa then aa={c=__modImpl()}a.cache.N=aa end return aa.c end end do local function __modImpl()
+return aa end function a.O():typeof(__modImpl())local aa=a.cache.O if not aa then aa={c=__modImpl()}a.cache.O=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()local ab=
 aa.New local ac=
 aa.Tween
 
-local ad=a.M().New
-local ae=a.N().New
+local ad=a.N().New
+local ae=a.O().New
 
 local af={}
 
@@ -9222,7 +9291,7 @@ Type=ah.Type or"Toggle",
 Callback=ah.Callback or function()end,
 UIElements={},
 }
-ai.ToggleFrame=a.H(){
+ai.ToggleFrame=a.I(){
 Title=ai.Title,
 Desc=ai.Desc,
 
@@ -9344,7 +9413,7 @@ end
 return ai.__type,ai
 end
 
-return af end function a.O():typeof(__modImpl())local aa=a.cache.O if not aa then aa={c=__modImpl()}a.cache.O=aa end return aa.c end end do local function __modImpl()
+return af end function a.P():typeof(__modImpl())local aa=a.cache.P if not aa then aa={c=__modImpl()}a.cache.P=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -9452,7 +9521,7 @@ au.Size=UDim2.new(0,ak.IconSize,0,ak.IconSize)
 av=av+ak.IconSize-2
 end
 end
-ak.SliderFrame=a.H(){
+ak.SliderFrame=a.I(){
 Title=ak.Title,
 Desc=ak.Desc,
 Parent=aj.Parent,
@@ -9767,7 +9836,7 @@ end)
 return ak.__type,ak
 end
 
-return ag end function a.P():typeof(__modImpl())local aa=a.cache.P if not aa then aa={c=__modImpl()}a.cache.P=aa end return aa.c end end do local function __modImpl()
+return ag end function a.Q():typeof(__modImpl())local aa=a.cache.Q if not aa then aa={c=__modImpl()}a.cache.Q=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()
 local ac=aa.New
@@ -9873,7 +9942,7 @@ end
 return tostring(math.floor(ar+0.5)).."%"
 end
 
-ao.ProgressBarFrame=a.H(){
+ao.ProgressBarFrame=a.I(){
 Title=ao.Title,
 Desc=ao.Desc,
 Parent=ag.Parent,
@@ -10046,7 +10115,7 @@ Update(ao.Value.Default,true)
 return ao.__type,ao
 end
 
-return ae end function a.Q():typeof(__modImpl())local aa=a.cache.Q if not aa then aa={c=__modImpl()}a.cache.Q=aa end return aa.c end end do local function __modImpl()
+return ae end function a.R():typeof(__modImpl())local aa=a.cache.R if not aa then aa={c=__modImpl()}a.cache.R=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -10099,7 +10168,7 @@ table.insert(al,Enum.KeyCode[NormalizeKeyCode"Escape"])
 
 local am=true
 
-ak.KeybindFrame=a.H(){
+ak.KeybindFrame=a.I(){
 Title=ak.Title,
 Desc=ak.Desc,
 Parent=aj.Parent,
@@ -10246,7 +10315,7 @@ end)
 return ak.__type,ak
 end
 
-return ag end function a.R():typeof(__modImpl())local aa=a.cache.R if not aa then aa={c=__modImpl()}a.cache.R=aa end return aa.c end end do local function __modImpl()
+return ag end function a.S():typeof(__modImpl())local aa=a.cache.S if not aa then aa={c=__modImpl()}a.cache.S=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()local ac=
 aa.New local ad=
@@ -10280,7 +10349,7 @@ Width=150,
 
 local ak=true
 
-aj.InputFrame=a.H(){
+aj.InputFrame=a.I(){
 Title=aj.Title,
 Desc=aj.Desc,
 Parent=ai.Parent,
@@ -10356,7 +10425,7 @@ end
 return aj.__type,aj
 end
 
-return ae end function a.S():typeof(__modImpl())local aa=a.cache.S if not aa then aa={c=__modImpl()}a.cache.S=aa end return aa.c end end do local function __modImpl()
+return ae end function a.T():typeof(__modImpl())local aa=a.cache.T if not aa then aa={c=__modImpl()}a.cache.T=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()
 local ae=aa.New
@@ -10384,7 +10453,7 @@ ai
 return"Divider",{__type="Divider",ElementFrame=aj}
 end
 
-return af end function a.T():typeof(__modImpl())local aa=a.cache.T if not aa then aa={c=__modImpl()}a.cache.T=aa end return aa.c end end do local function __modImpl()
+return af end function a.U():typeof(__modImpl())local aa=a.cache.U if not aa then aa={c=__modImpl()}a.cache.U=aa end return aa.c end end do local function __modImpl()
 local aa={}
 
 local ae=(cloneref or clonereference or function(ae)
@@ -10527,70 +10596,73 @@ end
 local at
 local au
 local av
-local function imageOf(aw)
-if type(aw)~="table"then return nil end
-local ax=aw.Image or aw.ImageId or aw.Icon or aw.GameImage
-if type(ax)=="number"then ax="rbxassetid://"..ax end
-return type(ax)=="string"and ax or nil
+local aw,ax,ay=false,false
+local az={}
+local function imageOf(aA)
+if type(aA)~="table"then return ap.Images[aA]end
+local aB=aA.Image or aA.ImageId or aA.Icon or aA.GameImage
+if type(aB)=="number"then aB="rbxassetid://"..aB end
+return type(aB)=="string"and aB or nil
 end
 
-function as.Display(aw)
-local ax=ap.Values
-local ay=""
+function as.Display(aA)
+local aB=ap.Values
+local b=""
 
 if ap.Multi then
-local az={}
+local d={}
 if typeof(ap.Value)=="table"then
-for aA,aB in ipairs(ap.Value)do
-local b=typeof(aB)=="table"and aB.Title or aB
-az[b]=true
+for f,g in ipairs(ap.Value)do
+local h=typeof(g)=="table"and g.Title or g
+d[h]=true
 end
 end
 
-for aA,aB in ipairs(ax)do
-local b=typeof(aB)=="table"and aB.Title or aB
-if az[b]then
-ay=ay..b..", "
+for f,g in ipairs(aB)do
+local h=typeof(g)=="table"and g.Title or g
+if d[h]then
+b=b..h..", "
 end
 end
 
-if#ay>0 then
-ay=ay:sub(1,#ay-2)
+if#b>0 then
+b=b:sub(1,#b-2)
 end
 else
-ay=typeof(ap.Value)=="table"and(ap.Value.Title or ap.Value[1])
+b=typeof(ap.Value)=="table"and(ap.Value.Title or ap.Value[1])
 or ap.Value
 or""
 end
 
 if ap.UIElements.Dropdown then
-local az=ap.UIElements.Dropdown.Frame.Frame
-local aA=az.TextLabel
-av=av or aA.Size
-local aB=ap.Value
-if ap.Multi and type(aB)=="table"then aB=aB[1]end
-if type(aB)~="table"then
-for b,d in ipairs(ax)do
-if type(d)=="table"and(d.Title or d[1])==aB then aB=d;break end
+local d=ap.UIElements.Dropdown.Frame.Frame
+local f=d.TextLabel
+av=av or f.Size
+local g=ap.Value
+if ap.Multi and type(g)=="table"then g=g[1]end
+if type(g)~="table"then
+for h,i in ipairs(aB)do
+if type(i)=="table"and(i.Title or i[1])==g then g=i;break end
 end
 end
-local b=imageOf(aB)
+local h=imageOf(g)
 if au then au:Destroy();au=nil end
-if b and(b:match"^rbxassetid://"or b:match"^rbxthumb://")then
+if h and(h:match"^rbxassetid://"or h:match"^rbxthumb://")then
 au=al("ImageLabel",{
-Parent=az,Name="SelectedItemImage",Image=b,BackgroundTransparency=1,
+Parent=d,Name="SelectedItemImage",Image=h,BackgroundTransparency=1,
 Size=UDim2.fromOffset(18,18),LayoutOrder=-1,ScaleType=Enum.ScaleType.Crop,
 },{al("UICorner",{CornerRadius=UDim.new(0,4)})})
 end
-aA.Size=UDim2.new(av.X.Scale,av.X.Offset-(au and 26 or 0),
+f.Size=UDim2.new(av.X.Scale,av.X.Offset-(au and 26 or 0),
 av.Y.Scale,av.Y.Offset)
-aA.TextTruncate=Enum.TextTruncate.AtEnd
-aA.Text=(ay==""and"--"or ay)
+f.TextTruncate=Enum.TextTruncate.AtEnd
+f.Text=(b==""and"--"or b)
 end
 end
 
-local function Callback(aw)
+local function Callback(aA)
 as:Display()
+if ax then return end
 if ap.Locked then
 return
 end
@@ -10607,91 +10679,95 @@ task.spawn(function()
 if ap.Locked then
 return
 end
-ak.SafeCallback(aw)
+ak.SafeCallback(aA)
 end)
 end
 end
 
-function as.LockValues(aw,ax)
-if not ax then
+function as.LockValues(aA,aB)
+if not aB then
 return
 end
 
-for ay,az in next,ap.Tabs do
-if az and az.UIElements and az.UIElements.TabItem then
-local aA=az.Name
-local aB=false
+for b,d in next,ap.Tabs do
+if d and d.UIElements and d.UIElements.TabItem then
+local f=d.Name
+local g=false
 
-for b,d in next,ax do
-if aA==d then
-aB=true
+for h,i in next,aB do
+if f==i then
+g=true
 break
 end
 end
 
-if aB then
-am(az.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+if g then
+am(d.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
-am(az.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.6}):Play()
-if az.UIElements.TabIcon then
-am(az.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.6}):Play()
+am(d.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.6}):Play()
+if d.UIElements.TabIcon then
+am(d.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.6}):Play()
 end
 
-az.UIElements.TabItem.Active=false
-az.Locked=true
+d.UIElements.TabItem.Active=false
+d.Locked=true
 else
-if az.Selected then
-am(az.UIElements.TabItem,0.1,{ImageTransparency=an}):Play()
+if d.Selected then
+am(d.UIElements.TabItem,0.1,{ImageTransparency=an}):Play()
 
-am(az.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if az.UIElements.TabIcon then
-am(az.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
+am(d.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
+if d.UIElements.TabIcon then
+am(d.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
 end
 else
-am(az.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+am(d.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
 am(
-az.UIElements.TabItem.Frame.Title.TextLabel,
+d.UIElements.TabItem.Frame.Title.TextLabel,
 0.1,
 {TextTransparency=ar=="Dropdown"and 0.4 or 0.05}
 ):Play()
-if az.UIElements.TabIcon then
+if d.UIElements.TabIcon then
 am(
-az.UIElements.TabIcon.ImageLabel,
+d.UIElements.TabIcon.ImageLabel,
 0.1,
 {ImageTransparency=ar=="Dropdown"and 0.2 or 0}
 ):Play()
 end
 end
 
-az.UIElements.TabItem.Active=true
-az.Locked=false
+d.UIElements.TabItem.Active=true
+d.Locked=false
 end
 end
 end
 end
 
-function as.Refresh(aw,ax)
+function as.Refresh(aA,aB)
 if ao.Window.Destroyed then
 return
 end
 
-for ay,az in next,ap.UIElements.Menu.Frame.ScrollingFrame:GetChildren()do
-if not az:IsA"UIListLayout"then
-az:Destroy()
+for b,d in next,ap.UIElements.Menu.Frame.ScrollingFrame:GetChildren()do
+if not d:IsA"UIListLayout"then
+d:Destroy()
 end
 end
 
 ap.Tabs={}
+table.clear(az)
+for b,d in ipairs(aB)do
+if type(d)=="string"then az[d]=ap.Images[d]end
+end
 
 if ap.SearchBarEnabled then
 if not at then
-at=aj("Search...","search",ap.UIElements.Menu,nil,function(ay)
-for az,aA in next,ap.Tabs do
-if string.find(string.lower(aA.Name),string.lower(ay),1,true)then
-aA.UIElements.TabItem.Visible=true
+at=aj("Search...","search",ap.UIElements.Menu,nil,function(b)
+for d,f in next,ap.Tabs do
+if string.find(string.lower(f.Name),string.lower(b),1,true)then
+f.UIElements.TabItem.Visible=true
 else
-aA.UIElements.TabItem.Visible=false
+f.UIElements.TabItem.Visible=false
 end
 RecalculateListSize()
 RecalculateCanvasSize()
@@ -10703,40 +10779,40 @@ at.Name="SearchBar"
 end
 end
 
-for ay,az in next,ax do
-if az.Type~="Divider"then
-local aA={
-Name=typeof(az)=="table"and az.Title or az,
-Desc=typeof(az)=="table"and az.Desc or nil,
-Icon=typeof(az)=="table"and(az.Icon or az.Image or az.ImageId or az.GameImage)or nil,
-IconSize=typeof(az)=="table"and az.IconSize or nil,
-Original=az,
+for b,d in next,aB do
+if d.Type~="Divider"then
+local f={
+Name=typeof(d)=="table"and d.Title or d,
+Desc=typeof(d)=="table"and d.Desc or nil,
+Icon=typeof(d)=="table"and(d.Icon or d.Image or d.ImageId or d.GameImage)or ap.Images[d],
+IconSize=typeof(d)=="table"and d.IconSize or nil,
+Original=d,
 Selected=false,
-Locked=typeof(az)=="table"and az.Locked or false,
+Locked=typeof(d)=="table"and d.Locked or false,
 UIElements={},
 }
-local aB
-if aA.Icon then
-if type(aA.Icon)=="number"then aA.Icon="rbxassetid://"..aA.Icon end
-aB=ak.Image(aA.Icon,aA.Icon,0,ao.Window.Folder,"Dropdown",true)
-aB.Size=
-UDim2.new(0,aA.IconSize or aq.TabIcon,0,aA.IconSize or aq.TabIcon)
-aB.ImageLabel.ImageTransparency=ar=="Dropdown"and 0.2 or 0
-aA.UIElements.TabIcon=aB
+local g
+if f.Icon then
+if type(f.Icon)=="number"then f.Icon="rbxassetid://"..f.Icon end
+g=ak.Image(f.Icon,f.Icon,0,ao.Window.Folder,"Dropdown",false)
+g.Size=
+UDim2.new(0,f.IconSize or aq.TabIcon,0,f.IconSize or aq.TabIcon)
+g.ImageLabel.ImageTransparency=0
+f.UIElements.TabIcon=g
 end
-aA.UIElements.TabItem=ak.NewRoundFrame(
+f.UIElements.TabItem=ak.NewRoundFrame(
 aq.MenuCorner-aq.MenuPadding,
 "Squircle",
 {
 Size=UDim2.new(1,0,0,36),
-AutomaticSize=aA.Desc and"Y",
+AutomaticSize=f.Desc and"Y",
 ImageTransparency=1,
 Parent=ap.UIElements.Menu.Frame.ScrollingFrame,
 
 ThemeTag={
 ImageColor3="DropdownTabBackground",
 },
-Active=not aA.Locked,
+Active=not f.Locked,
 },
 {
 ak.NewRoundFrame(aq.MenuCorner-aq.MenuPadding,"Glass-1.4",{
@@ -10779,15 +10855,15 @@ PaddingBottom=UDim.new(0,aq.TabPadding),
 al("UICorner",{
 CornerRadius=UDim.new(0,aq.MenuCorner-aq.MenuPadding),
 }),
-aB,
+g,
 al("Frame",{
-Size=UDim2.new(1,aB and-aq.TabPadding-aq.TabIcon or 0,0,0),
+Size=UDim2.new(1,g and-aq.TabPadding-aq.TabIcon or 0,0,0),
 BackgroundTransparency=1,
 AutomaticSize="Y",
 Name="Title",
 },{
 al("TextLabel",{
-Text=aA.Name,
+Text=f.Name,
 TextXAlignment="Left",
 FontFace=Font.new(ak.Font,Enum.FontWeight.Medium),
 ThemeTag={
@@ -10802,7 +10878,7 @@ AutomaticSize="Y",
 Size=UDim2.new(1,0,0,0),
 }),
 al("TextLabel",{
-Text=aA.Desc or"",
+Text=f.Desc or"",
 TextXAlignment="Left",
 FontFace=Font.new(ak.Font,Enum.FontWeight.Regular),
 ThemeTag={
@@ -10816,7 +10892,7 @@ LayoutOrder=999,
 AutomaticSize="Y",
 TextWrapped=true,
 Size=UDim2.new(1,0,0,0),
-Visible=aA.Desc and true or false,
+Visible=f.Desc and true or false,
 Name="Desc",
 }),
 al("UIListLayout",{
@@ -10829,21 +10905,21 @@ FillDirection="Vertical",
 true
 )
 
-if aA.Locked then
-aA.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0.6
-if aA.UIElements.TabIcon then
-aA.UIElements.TabIcon.ImageLabel.ImageTransparency=0.6
+if f.Locked then
+f.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0.6
+if f.UIElements.TabIcon then
+f.UIElements.TabIcon.ImageLabel.ImageTransparency=0.6
 end
 end
 
 if ap.Multi and typeof(ap.Value)=="string"then
-for b,d in next,ap.Values do
-if typeof(d)=="table"then
-if d.Title==ap.Value then
-ap.Value={d}
+for h,i in next,ap.Values do
+if typeof(i)=="table"then
+if i.Title==ap.Value then
+ap.Value={i}
 end
 else
-if d==ap.Value then
+if i==ap.Value then
 ap.Value={ap.Value}
 end
 end
@@ -10851,119 +10927,119 @@ end
 end
 
 if ap.Multi then
-local b=false
+local h=false
 if typeof(ap.Value)=="table"then
-for d,f in ipairs(ap.Value)do
-local g=typeof(f)=="table"and f.Title or f
-if g==aA.Name then
-b=true
+for i,l in ipairs(ap.Value)do
+local m=typeof(l)=="table"and l.Title or l
+if m==f.Name then
+h=true
 break
 end
 end
 end
-aA.Selected=b
+f.Selected=h
 else
-local b=typeof(ap.Value)=="table"and ap.Value.Title or ap.Value
-aA.Selected=b==aA.Name
+local h=typeof(ap.Value)=="table"and ap.Value.Title or ap.Value
+f.Selected=h==f.Name
 end
 
-if aA.Selected and not aA.Locked then
-aA.UIElements.TabItem.ImageTransparency=an
+if f.Selected and not f.Locked then
+f.UIElements.TabItem.ImageTransparency=an
 
-aA.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0
-if aA.UIElements.TabIcon then
-aA.UIElements.TabIcon.ImageLabel.ImageTransparency=0
+f.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0
+if f.UIElements.TabIcon then
+f.UIElements.TabIcon.ImageLabel.ImageTransparency=0
 end
 end
 
-ap.Tabs[ay]=aA
+ap.Tabs[b]=f
 
 as:Display()
 
 if ar=="Dropdown"then
-ak.AddSignal(aA.UIElements.TabItem.MouseButton1Click,function()
-if ap.Locked or aA.Locked then
+ak.AddSignal(f.UIElements.TabItem.MouseButton1Click,function()
+if ap.Locked or f.Locked then
 return
 end
 
 if ap.Multi then
-if not aA.Selected then
-aA.Selected=true
+if not f.Selected then
+f.Selected=true
 am(
-aA.UIElements.TabItem,
+f.UIElements.TabItem,
 0.1,
 {ImageTransparency=an}
 ):Play()
 
-am(aA.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if aA.UIElements.TabIcon then
-am(aA.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
+am(f.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
+if f.UIElements.TabIcon then
+am(f.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
 end
-table.insert(ap.Value,aA.Original)
+table.insert(ap.Value,f.Original)
 else
 if not ap.AllowNone and#ap.Value==1 then
 return
 end
-aA.Selected=false
-am(aA.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+f.Selected=false
+am(f.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
-am(aA.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.4}):Play()
-if aA.UIElements.TabIcon then
-am(aA.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
+am(f.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.4}):Play()
+if f.UIElements.TabIcon then
+am(f.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
 end
 
-for b,d in next,ap.Value do
-if typeof(d)=="table"and(d.Title==aA.Name)or(d==aA.Name)then
-table.remove(ap.Value,b)
+for h,i in next,ap.Value do
+if typeof(i)=="table"and(i.Title==f.Name)or(i==f.Name)then
+table.remove(ap.Value,h)
 break
 end
 end
 end
 else
-for b,d in next,ap.Tabs do
-am(d.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+for h,i in next,ap.Tabs do
+am(i.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
 am(
-d.UIElements.TabItem.Frame.Title.TextLabel,
+i.UIElements.TabItem.Frame.Title.TextLabel,
 0.1,
 {TextTransparency=0.4}
 ):Play()
-if d.UIElements.TabIcon then
-am(d.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
+if i.UIElements.TabIcon then
+am(i.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
 end
-d.Selected=false
+i.Selected=false
 end
-aA.Selected=true
-am(aA.UIElements.TabItem,0.1,{ImageTransparency=an}):Play()
+f.Selected=true
+am(f.UIElements.TabItem,0.1,{ImageTransparency=an}):Play()
 
-am(aA.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if aA.UIElements.TabIcon then
-am(aA.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
+am(f.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
+if f.UIElements.TabIcon then
+am(f.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
 end
-ap.Value=aA.Original
+ap.Value=f.Original
 end
 Callback()
 end)
 elseif ar=="Menu"then
-if not aA.Locked then
-ak.AddSignal(aA.UIElements.TabItem.MouseEnter,function()
-am(aA.UIElements.TabItem,0.08,{ImageTransparency=an}):Play()
+if not f.Locked then
+ak.AddSignal(f.UIElements.TabItem.MouseEnter,function()
+am(f.UIElements.TabItem,0.08,{ImageTransparency=an}):Play()
 end)
-ak.AddSignal(aA.UIElements.TabItem.InputEnded,function()
-am(aA.UIElements.TabItem,0.08,{ImageTransparency=1}):Play()
+ak.AddSignal(f.UIElements.TabItem.InputEnded,function()
+am(f.UIElements.TabItem,0.08,{ImageTransparency=1}):Play()
 end)
 end
-ak.AddSignal(aA.UIElements.TabItem.MouseButton1Click,function()
-if ap.Locked or aA.Locked then
+ak.AddSignal(f.UIElements.TabItem.MouseButton1Click,function()
+if ap.Locked or f.Locked then
 return
 end
-Callback(az.Callback or function()end)
+Callback(d.Callback or function()end)
 end)
 end
 
 RecalculateCanvasSize()
 RecalculateListSize()
-else a.T()
+else a.U()
 :New{Parent=ap.UIElements.Menu.Frame.ScrollingFrame}
 end
 end
@@ -10985,14 +11061,14 @@ ap.UIElements.MenuCanvas.Size.Y.Offset
 )
 Callback()
 
-ap.Values=ax
+ap.Values=aB
 end
 
 as:Refresh(ap.Values)
 
-function as.Select(aw,ax)
-if ax then
-ap.Value=ax
+function as.Select(aA,aB)
+if aB then
+ap.Value=aB
 else
 if ap.Multi then
 ap.Value={}
@@ -11006,8 +11082,52 @@ end
 RecalculateListSize()
 RecalculateCanvasSize()
 
-function as.Open(aw)
+function as.Open(aA)
 if not ap.Locked then
+if ap.RefreshImagesOnOpen and not aw then
+for aB,b in ipairs(ap.Values)do
+if type(b)=="string"and b:match"^[ZXCVRT]$"then ap.Images[b]=nil end
+end
+ay=nil
+end
+
+for aB,b in ipairs(ap.Values)do
+if type(b)=="string"and az[b]~=ap.Images[b]then
+ax=true
+as:Refresh(ap.Values)
+ax=false
+break
+end
+end
+
+
+if type(ap.ImageResolver)=="function"and not aw and ay~=ap.Values then
+local aB=ap.Values
+aw=true
+task.spawn(function()
+local b,d=false,0
+for f,g in ipairs(aB)do
+if not ap.UIElements.Menu.Parent or ap.Values~=aB then break end
+if type(g)=="string"and not ap.Images[g]then
+local h,i=pcall(ap.ImageResolver,g)
+if h and type(i)=="string"and i:match"^rbxassetid://%d+$"then
+ap.Images[g]=i;b=true
+end
+end
+d+=1
+if d%25==0 then task.wait()end
+end
+aw=false
+if ap.UIElements.Menu.Parent and ap.Values==aB then
+ay=aB
+if b then
+ax=true
+as:Refresh(aB)
+ax=false
+end
+end
+end)
+end
 ap.UIElements.Menu.Visible=true
 ap.UIElements.MenuCanvas.Visible=true
 ap.UIElements.MenuCanvas.Active=true
@@ -11029,7 +11149,7 @@ UpdatePosition()
 end
 end
 
-function as.Close(aw)
+function as.Close(aA)
 ap.Opened=false
 
 am(ap.UIElements.Menu,0.25,{
@@ -11059,29 +11179,29 @@ as:Open()
 end
 )
 
-ak.AddSignal(af.InputBegan,function(aw)
+ak.AddSignal(af.InputBegan,function(aA)
 if
-aw.UserInputType==Enum.UserInputType.MouseButton1
-or aw.UserInputType==Enum.UserInputType.Touch
+aA.UserInputType==Enum.UserInputType.MouseButton1
+or aA.UserInputType==Enum.UserInputType.Touch
 then
-local ax=ap.UIElements.MenuCanvas
-local ay,az=ax.AbsolutePosition,ax.AbsoluteSize
+local aB=ap.UIElements.MenuCanvas
+local b,d=aB.AbsolutePosition,aB.AbsoluteSize
 
-local aA=ap.UIElements.Dropdown or ap.DropdownFrame.UIElements.Main
-local aB=aA.AbsolutePosition
-local b=aA.AbsoluteSize
+local f=ap.UIElements.Dropdown or ap.DropdownFrame.UIElements.Main
+local g=f.AbsolutePosition
+local h=f.AbsoluteSize
 
-local d=ag.X>=aB.X
-and ag.X<=aB.X+b.X
-and ag.Y>=aB.Y
-and ag.Y<=aB.Y+b.Y
+local i=ag.X>=g.X
+and ag.X<=g.X+h.X
+and ag.Y>=g.Y
+and ag.Y<=g.Y+h.Y
 
-local f=ag.X>=ay.X
-and ag.X<=ay.X+az.X
-and ag.Y>=ay.Y
-and ag.Y<=ay.Y+az.Y
+local l=ag.X>=b.X
+and ag.X<=b.X+d.X
+and ag.Y>=b.Y
+and ag.Y<=b.Y+d.Y
 
-if ao.Window.CanDropdown and ap.Opened and not d and not f then
+if ao.Window.CanDropdown and ap.Opened and not i and not l then
 as:Close()
 end
 end
@@ -11096,7 +11216,7 @@ UpdatePosition
 return as
 end
 
-return aa end function a.U():typeof(__modImpl())local aa=a.cache.U if not aa then aa={c=__modImpl()}a.cache.U=aa end return aa.c end end do local function __modImpl()
+return aa end function a.V():typeof(__modImpl())local aa=a.cache.V if not aa then aa={c=__modImpl()}a.cache.V=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -11112,7 +11232,7 @@ af.Tween
 
 local ai=a.z().New local aj=a.q()
 .New
-local ak=a.U().New local al=
+local ak=a.V().New local al=
 
 workspace.CurrentCamera
 
@@ -11134,6 +11254,9 @@ Desc=ao.Desc or nil,
 Locked=ao.Locked or false,
 LockedTitle=ao.LockedTitle,
 Values=ao.Values or{},
+Images=ao.Images or{},
+ImageResolver=ao.ImageResolver,
+RefreshImagesOnOpen=ao.RefreshImagesOnOpen,
 MenuWidth=ao.MenuWidth or 180,
 Value=ao.Value,
 AllowNone=ao.AllowNone,
@@ -11156,7 +11279,7 @@ if ap.Values and typeof(ap.Value)=="number"then
 ap.Value=ap.Values[ap.Value]
 end
 
-ap.DropdownFrame=a.H(){
+ap.DropdownFrame=a.I(){
 Title=ap.Title,
 Desc=ap.Desc,
 Parent=ao.Parent,
@@ -11229,7 +11352,7 @@ end
 return ap.__type,ap
 end
 
-return am end function a.V():typeof(__modImpl())local aa=a.cache.V if not aa then aa={c=__modImpl()}a.cache.V=aa end return aa.c end end do local function __modImpl()
+return am end function a.W():typeof(__modImpl())local aa=a.cache.W if not aa then aa={c=__modImpl()}a.cache.W=aa end return aa.c end end do local function __modImpl()
 
 
 
@@ -11478,7 +11601,7 @@ end
 return table.concat(at)
 end
 
-return aa end function a.W():typeof(__modImpl())local aa=a.cache.W if not aa then aa={c=__modImpl()}a.cache.W=aa end return aa.c end end do local function __modImpl()
+return aa end function a.X():typeof(__modImpl())local aa=a.cache.X if not aa then aa={c=__modImpl()}a.cache.X=aa end return aa.c end end do local function __modImpl()
 
 local aa={}
 
@@ -11486,7 +11609,7 @@ local af=a.f()
 local ag=af.New
 local ai=af.Tween
 
-local ak=a.W()
+local ak=a.X()
 
 function aa.New(al,am,an,ao,ap)
 local aq={
@@ -11717,13 +11840,13 @@ end
 return aq
 end
 
-return aa end function a.X():typeof(__modImpl())local aa=a.cache.X if not aa then aa={c=__modImpl()}a.cache.X=aa end return aa.c end end do local function __modImpl()
+return aa end function a.Y():typeof(__modImpl())local aa=a.cache.Y if not aa then aa={c=__modImpl()}a.cache.Y=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()local af=
 aa.New
 
 
-local ag=a.X()
+local ag=a.Y()
 
 local ai={}
 
@@ -11819,7 +11942,7 @@ am.ElementFrame=ao.CodeFrame
 return am.__type,am
 end
 
-return ai end function a.Y():typeof(__modImpl())local aa=a.cache.Y if not aa then aa={c=__modImpl()}a.cache.Y=aa end return aa.c end end do local function __modImpl()
+return ai end function a.Z():typeof(__modImpl())local aa=a.cache.Z if not aa then aa={c=__modImpl()}a.cache.Z=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()
 local af=aa.New local ag=
@@ -12616,7 +12739,7 @@ local ax=true
 
 
 
-aw.ColorpickerFrame=a.H(){
+aw.ColorpickerFrame=a.I(){
 Title=aw.Title,
 Desc=aw.Desc,
 Parent=av.Parent,
@@ -12694,7 +12817,7 @@ end)
 return aw.__type,aw
 end
 
-return as end function a.Z():typeof(__modImpl())local aa=a.cache.Z if not aa then aa={c=__modImpl()}a.cache.Z=aa end return aa.c end end do local function __modImpl()
+return as end function a._():typeof(__modImpl())local aa=a.cache._ if not aa then aa={c=__modImpl()}a.cache._=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()
 local af=aa.New
@@ -13073,7 +13196,7 @@ end)
 return an.__type,an
 end
 
-return ak end function a._():typeof(__modImpl())local aa=a.cache._ if not aa then aa={c=__modImpl()}a.cache._=aa end return aa.c end end do local function __modImpl()
+return ak end function a.aa():typeof(__modImpl())local aa=a.cache.aa if not aa then aa={c=__modImpl()}a.cache.aa=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()
 local af=aa.New
@@ -13090,7 +13213,7 @@ BackgroundTransparency=1,
 return"Space",{__type="Space",ElementFrame=am}
 end
 
-return ai end function a.aa():typeof(__modImpl())local aa=a.cache.aa if not aa then aa={c=__modImpl()}a.cache.aa=aa end return aa.c end end do local function __modImpl()
+return ai end function a.ab():typeof(__modImpl())local aa=a.cache.ab if not aa then aa={c=__modImpl()}a.cache.ab=aa end return aa.c end end do local function __modImpl()
 local aa=a.f()
 local af=aa.New
 
@@ -13159,7 +13282,7 @@ end
 return am.__type,am
 end
 
-return ai end function a.ab():typeof(__modImpl())local aa=a.cache.ab if not aa then aa={c=__modImpl()}a.cache.ab=aa end return aa.c end end do local function __modImpl()
+return ai end function a.ac():typeof(__modImpl())local aa=a.cache.ac if not aa then aa={c=__modImpl()}a.cache.ac=aa end return aa.c end end do local function __modImpl()
 local aa=a.f()
 local af=aa.New
 
@@ -13244,7 +13367,7 @@ al.Tab
 return am.__type,am
 end
 
-return ai end function a.ac():typeof(__modImpl())local aa=a.cache.ac if not aa then aa={c=__modImpl()}a.cache.ac=aa end return aa.c end end do local function __modImpl()
+return ai end function a.ad():typeof(__modImpl())local aa=a.cache.ad if not aa then aa={c=__modImpl()}a.cache.ad=aa end return aa.c end end do local function __modImpl()
 local aa=a.f()
 local af=aa.New
 
@@ -13344,7 +13467,7 @@ end
 return am.__type,am
 end
 
-return ai end function a.ad():typeof(__modImpl())local aa=a.cache.ad if not aa then aa={c=__modImpl()}a.cache.ad=aa end return aa.c end end do local function __modImpl()
+return ai end function a.ae():typeof(__modImpl())local aa=a.cache.ae if not aa then aa={c=__modImpl()}a.cache.ae=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.f()
 local af=aa.New
@@ -13431,7 +13554,7 @@ al.Tab
 return am.__type,am
 end
 
-return ai end function a.ae():typeof(__modImpl())local aa=a.cache.ae if not aa then aa={c=__modImpl()}a.cache.ae=aa end return aa.c end end do local function __modImpl()
+return ai end function a.af():typeof(__modImpl())local aa=a.cache.af if not aa then aa={c=__modImpl()}a.cache.af=aa end return aa.c end end do local function __modImpl()
 local aa=(cloneref or clonereference or function(aa)
 return aa
 end)
@@ -13667,30 +13790,30 @@ ao.Main=at
 return ao.__type,ao
 end
 
-return al end function a.af():typeof(__modImpl())local aa=a.cache.af if not aa then aa={c=__modImpl()}a.cache.af=aa end return aa.c end end do local function __modImpl()
+return al end function a.ag():typeof(__modImpl())local aa=a.cache.ag if not aa then aa={c=__modImpl()}a.cache.ag=aa end return aa.c end end do local function __modImpl()
 
 return{
 Elements={
-Paragraph=a.I(),
-CompareBox=a.J(),
-DiscordBox=a.K(),
-Button=a.L(),
-Toggle=a.O(),
-Slider=a.P(),
-ProgressBar=a.Q(),
-Keybind=a.R(),
-Input=a.S(),
-Dropdown=a.V(),
-Code=a.Y(),
-Colorpicker=a.Z(),
-Section=a._(),
-Divider=a.T(),
-Space=a.aa(),
-Image=a.ab(),
-Group=a.ac(),
-HStack=a.ad(),
-VStack=a.ae(),
-Viewport=a.af(),
+Paragraph=a.J(),
+CompareBox=a.K(),
+DiscordBox=a.L(),
+Button=a.M(),
+Toggle=a.P(),
+Slider=a.Q(),
+ProgressBar=a.R(),
+Keybind=a.S(),
+Input=a.T(),
+Dropdown=a.W(),
+Code=a.Z(),
+Colorpicker=a._(),
+Section=a.aa(),
+Divider=a.U(),
+Space=a.ab(),
+Image=a.ac(),
+Group=a.ad(),
+HStack=a.ae(),
+VStack=a.af(),
+Viewport=a.ag(),
 
 },
 Load=function(aa,af,ai,ak,al,am,an,ao,ap)
@@ -13822,7 +13945,7 @@ end
 end
 end
 end,
-}end function a.ag():typeof(__modImpl())local aa=a.cache.ag if not aa then aa={c=__modImpl()}a.cache.ag=aa end return aa.c end end do local function __modImpl()
+}end function a.ah():typeof(__modImpl())local aa=a.cache.ah if not aa then aa={c=__modImpl()}a.cache.ah=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -14276,7 +14399,7 @@ end
 
 
 
-local aA=a.ag()
+local aA=a.ah()
 
 aA.Load(
 ar,
@@ -14470,7 +14593,7 @@ ao.OnChangeFunc(aq)
 end
 end
 
-return ao end function a.ah():typeof(__modImpl())local aa=a.cache.ah if not aa then aa={c=__modImpl()}a.cache.ah=aa end return aa.c end end do local function __modImpl()
+return ao end function a.ai():typeof(__modImpl())local aa=a.cache.ai if not aa then aa={c=__modImpl()}a.cache.ai=aa end return aa.c end end do local function __modImpl()
 
 local aa={}
 
@@ -14479,7 +14602,7 @@ local af=a.f()
 local ai=af.New
 local ak=af.Tween
 
-local al=a.ah()
+local al=a.ai()
 
 function aa.New(am,an,ao,ap,aq)
 local ar={
@@ -14648,7 +14771,7 @@ return ar
 end
 
 
-return aa end function a.ai():typeof(__modImpl())local aa=a.cache.ai if not aa then aa={c=__modImpl()}a.cache.ai=aa end return aa.c end end do local function __modImpl()
+return aa end function a.aj():typeof(__modImpl())local aa=a.cache.aj if not aa then aa={c=__modImpl()}a.cache.aj=aa end return aa.c end end do local function __modImpl()
 local aa=a.f()
 local af={}
 af.__index=af
@@ -14832,7 +14955,7 @@ if ai.Unsubscribe then ai.Unsubscribe()end
 if ai.ResizeConnection then ai.ResizeConnection:Disconnect()end
 ai.Overlay:Destroy();ai.Overlay=nil
 end
-return af end function a.aj():typeof(__modImpl())local aa=a.cache.aj if not aa then aa={c=__modImpl()}a.cache.aj=aa end return aa.c end end do local function __modImpl()a.f()
+return af end function a.ak():typeof(__modImpl())local aa=a.cache.ak if not aa then aa={c=__modImpl()}a.cache.ak=aa end return aa.c end end do local function __modImpl()a.f()
 
 
 local aa={}
@@ -14975,7 +15098,7 @@ end
 return al
 end
 
-return aa end function a.ak():typeof(__modImpl())local aa=a.cache.ak if not aa then aa={c=__modImpl()}a.cache.ak=aa end return aa.c end end do local function __modImpl()
+return aa end function a.al():typeof(__modImpl())local aa=a.cache.al if not aa then aa={c=__modImpl()}a.cache.al=aa end return aa.c end end do local function __modImpl()
 
 return{
 Tab="table-of-contents",
@@ -14989,7 +15112,7 @@ Dropdown="chevrons-up-down",
 Code="terminal",
 Colorpicker="palette",
 ProgressBar="chart-bar",
-}end function a.al():typeof(__modImpl())local aa=a.cache.al if not aa then aa={c=__modImpl()}a.cache.al=aa end return aa.c end end do local function __modImpl()
+}end function a.am():typeof(__modImpl())local aa=a.cache.am if not aa then aa={c=__modImpl()}a.cache.am=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -15014,7 +15137,7 @@ Radius=22,
 Width=400,
 MaxHeight=380,
 
-Icons=a.al(),
+Icons=a.am(),
 }
 
 local aq=ak("TextBox",{
@@ -15529,7 +15652,7 @@ end)
 return ap
 end
 
-return af end function a.am():typeof(__modImpl())local aa=a.cache.am if not aa then aa={c=__modImpl()}a.cache.am=aa end return aa.c end end do local function __modImpl()
+return af end function a.an():typeof(__modImpl())local aa=a.cache.an if not aa then aa={c=__modImpl()}a.cache.an=aa end return aa.c end end do local function __modImpl()
 
 
 
@@ -17211,8 +17334,8 @@ if aw.OpenButton and typeof(aw.OpenButton)=="table"then
 aw:EditOpenButton(aw.OpenButton)
 end
 
-local C=a.ah()
-local F=a.ai()
+local C=a.ai()
+local F=a.aj()
 local G=C.Init(aw,av.WindUI,av.WindUI.TooltipGui)
 G:OnChange(function(H)
 aw.CurrentTab=H
@@ -17234,7 +17357,7 @@ function aw.ShowActive(H,J)
 if aw.Destroyed then return end
 if J then aw:SetActiveStyle(J)end
 if not aw.ActivePanel then
-aw.ActivePanel=a.aj().new(aw)
+aw.ActivePanel=a.ak().new(aw)
 end
 aw.ActivePanel:Show()
 end
@@ -17269,7 +17392,7 @@ return L
 end
 function aw.CreateControlCenter(H,J)
 if not aw.ControlCenter then
-aw.ControlCenter=a.ak().new(aw,av.WindUI,J or{})
+aw.ControlCenter=a.al().new(aw,av.WindUI,J or{})
 end
 return aw.ControlCenter
 end
@@ -17723,7 +17846,7 @@ end)
 
 
 if not aw.HideSearchBar then
-local Q=a.am()
+local Q=a.an()
 local R=false
 
 
@@ -17812,7 +17935,7 @@ end
 
 
 return aw
-end end function a.an():typeof(__modImpl())local aa=a.cache.an if not aa then aa={c=__modImpl()}a.cache.an=aa end return aa.c end end do local function __modImpl()
+end end function a.ao():typeof(__modImpl())local aa=a.cache.ao if not aa then aa={c=__modImpl()}a.cache.ao=aa end return aa.c end end do local function __modImpl()
 
 
 local aa={}
@@ -17900,6 +18023,11 @@ return ai
 end
 
 local function createControl(ai,ak,al)
+
+if al.__Kind~="Paragraph"then
+al.Tooltip=al.Tooltip or al.Description or al.Desc
+al.Desc,al.Description=nil,nil
+end
 local am={}
 local an=al.Callback
 al.Callback=function(...)
@@ -17942,7 +18070,9 @@ for am,an in pairs(al)do
 if type(ai[an])=="function"then
 local ao=ai[an]
 ai[an]=function(ap,aq)
-return createControl(ao,ap,aq or{})
+aq=aq or{}
+aq.__Kind=am
+return createControl(ao,ap,aq)
 end
 ai["Add"..am]=function(ap,aq,ar)
 local as=options(aq,ar)
@@ -17955,6 +18085,7 @@ as.Value={Min=as.Min or 0,Max=as.Max or 100,Default=as.Default or as.Min or 0}
 as.Step=as.Step or(as.Rounding and 10^-as.Rounding)or 1
 end
 as.SearchBarEnabled=as.SearchBarEnabled or as.Search or false
+as.__Kind=am
 return createControl(ao,ap,as)
 end
 end
@@ -18064,7 +18195,7 @@ if am.Window then return am.Window:Destroy()end
 end
 return ai
 end
-return aa end function a.ao():typeof(__modImpl())local aa=a.cache.ao if not aa then aa={c=__modImpl()}a.cache.ao=aa end return aa.c end end end
+return aa end function a.ap():typeof(__modImpl())local aa=a.cache.ap if not aa then aa={c=__modImpl()}a.cache.ap=aa end return aa.c end end end
 
 local aa={
 Window=nil,
@@ -18378,7 +18509,7 @@ aa:SetTheme"Dark"
 aa:SetLanguage(au.Language)
 
 function aa.CreateWindow(aB,b)
-local d=a.an()
+local d=a.ao()
 
 if not am:IsStudio()and writefile then
 if not isfolder"WindUI"then
@@ -18511,4 +18642,4 @@ end
 return l
 end
 
-return a.ao().Install(aa)
+return a.ap().Install(aa)

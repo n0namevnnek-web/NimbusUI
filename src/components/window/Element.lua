@@ -162,6 +162,9 @@ return function(Config)
 
 	Element.UIElements.Title = Title
 	Element.UIElements.Desc = Desc
+	if Config.ParentConfig and Config.ParentConfig.Tooltip and Config.ParentConfig.WindUI then
+		require("../../modules/Hint").Attach(Title, Config.ParentConfig.Tooltip, Config.ParentConfig.WindUI.TooltipGui)
+	end
 
 	Element.UIElements.Container = New("Frame", {
 		Size = UDim2.new(1, 0, 1, 0),

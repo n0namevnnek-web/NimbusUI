@@ -140,8 +140,10 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 	local SearchLabel
 	local selectedImage
 	local defaultTitleSize
+	local resolvingImages, resolvedValues, silentImageRefresh = false, nil, false
+	local renderedImages = {}
 	local function imageOf(item)
-		if type(item) ~= "table" then return nil end
+		if type(item) ~= "table" then return Dropdown.Images[item] end
 		local image = item.Image or item.ImageId or item.Icon or item.GameImage
 		if type(image) == "number" then image = "rbxassetid://" .. image end
 		return type(image) == "string" and image or nil
@@ -204,6 +206,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 
 	local function Callback(customCallback)
 		DropdownModule:Display()
+		if silentImageRefresh then return end
 		if Dropdown.Locked then
 			return
 		end
@@ -296,6 +299,10 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 		end
 
 		Dropdown.Tabs = {}
+		table.clear(renderedImages)
+		for _, item in ipairs(Values) do
+			if type(item) == "string" then renderedImages[item] = Dropdown.Images[item] end
+		end
 
 		if Dropdown.SearchBarEnabled then
 			if not SearchLabel then
@@ -321,7 +328,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 				local TabMain = {
 					Name = typeof(Tab) == "table" and Tab.Title or Tab,
 					Desc = typeof(Tab) == "table" and Tab.Desc or nil,
-					Icon = typeof(Tab) == "table" and (Tab.Icon or Tab.Image or Tab.ImageId or Tab.GameImage) or nil,
+					Icon = typeof(Tab) == "table" and (Tab.Icon or Tab.Image or Tab.ImageId or Tab.GameImage) or Dropdown.Images[Tab],
 					IconSize = typeof(Tab) == "table" and Tab.IconSize or nil,
 					Original = Tab,
 					Selected = false,
@@ -331,10 +338,10 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 				local TabIcon
 				if TabMain.Icon then
 					if type(TabMain.Icon) == "number" then TabMain.Icon = "rbxassetid://" .. TabMain.Icon end
-					TabIcon = Creator.Image(TabMain.Icon, TabMain.Icon, 0, Config.Window.Folder, "Dropdown", true)
+					TabIcon = Creator.Image(TabMain.Icon, TabMain.Icon, 0, Config.Window.Folder, "Dropdown", false)
 					TabIcon.Size =
 						UDim2.new(0, TabMain.IconSize or Element.TabIcon, 0, TabMain.IconSize or Element.TabIcon)
-					TabIcon.ImageLabel.ImageTransparency = Type == "Dropdown" and 0.2 or 0
+					TabIcon.ImageLabel.ImageTransparency = 0
 					TabMain.UIElements.TabIcon = TabIcon
 				end
 				TabMain.UIElements.TabItem = Creator.NewRoundFrame(
@@ -621,6 +628,50 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 
 	function DropdownModule:Open()
 		if not Dropdown.Locked then
+			if Dropdown.RefreshImagesOnOpen and not resolvingImages then
+				for _, item in ipairs(Dropdown.Values) do
+					if type(item) == "string" and item:match("^[ZXCVRT]$") then Dropdown.Images[item] = nil end
+				end
+				resolvedValues = nil
+			end
+			-- Another dropdown may have populated the shared image cache.
+			for _, item in ipairs(Dropdown.Values) do
+				if type(item) == "string" and renderedImages[item] ~= Dropdown.Images[item] then
+					silentImageRefresh = true
+					DropdownModule:Refresh(Dropdown.Values)
+					silentImageRefresh = false
+					break
+				end
+			end
+			-- Resolve game metadata only when the list is opened. Batch work so
+			-- large fish catalogues do not block window startup.
+			if type(Dropdown.ImageResolver) == "function" and not resolvingImages and resolvedValues ~= Dropdown.Values then
+				local values = Dropdown.Values
+				resolvingImages = true
+				task.spawn(function()
+					local changed, n = false, 0
+					for _, item in ipairs(values) do
+						if not Dropdown.UIElements.Menu.Parent or Dropdown.Values ~= values then break end
+						if type(item) == "string" and not Dropdown.Images[item] then
+							local ok, image = pcall(Dropdown.ImageResolver, item)
+							if ok and type(image) == "string" and image:match("^rbxassetid://%d+$") then
+								Dropdown.Images[item] = image; changed = true
+							end
+						end
+						n += 1
+						if n % 25 == 0 then task.wait() end
+					end
+					resolvingImages = false
+					if Dropdown.UIElements.Menu.Parent and Dropdown.Values == values then
+						resolvedValues = values
+						if changed then
+							silentImageRefresh = true
+							DropdownModule:Refresh(values)
+							silentImageRefresh = false
+						end
+					end
+				end)
+			end
 			Dropdown.UIElements.Menu.Visible = true
 			Dropdown.UIElements.MenuCanvas.Visible = true
 			Dropdown.UIElements.MenuCanvas.Active = true
