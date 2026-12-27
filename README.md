@@ -28,6 +28,28 @@ Window:CreateControlCenter({
 
 The center provides an active-functions panel, a Show all filter, individual on/off controls, Disable all, navigation to the originating tab, named profiles, theme and transparency settings, and a Discord invite card. The topbar activity button opens the panel directly. No polling loop is used.
 
+## Discord card
+
+The Control Center card has a banner, avatar, server name, online/member counts, creation date, game label, tag and **Copy Invite** button. Counts are approximate and fetched once from Discord asynchronously. If the request fails, configured fallback values are shown when available.
+
+```lua
+Window:CreateControlCenter({
+    Discord = {
+        Name = "NNVN Hub | Support 70+ Games",
+        Invite = "https://discord.gg/GXxVru4mP",
+        Icon = "rbxassetid://116357861827177",
+        -- Banner = "rbxassetid://123456789",
+        -- Accent = Color3.fromRGB(226, 183, 38),
+        Game = "ROBLOX",
+        Tag = "Roblox Script",
+        FetchStats = true,
+        -- Online = 505, Members = 5716, Founded = "Mar 2025",
+    },
+})
+```
+
+For a standalone card, call `local card = Tab:DiscordBox({ Name = "Community", Invite = "https://discord.gg/YOUR_INVITE", Icon = "rbxassetid://123456789" })`. Use `card:SetInvite(url)` or `card:Refresh()` to update it. Set `FetchStats = false` to disable network requests. Copying requires the executor's clipboard API. If unavailable, the invite appears in a notification.
+
 Toggles are tracked automatically. Set `ActivityPath` for a descriptive location or `TrackActive = false` to exclude a toggle. Set `TrackProfile = false` to exclude a control from profiles. Give settings stable `Flag` values so profiles remain compatible when titles change.
 
 ```lua

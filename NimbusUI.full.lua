@@ -26764,7 +26764,7 @@ New=a.r().New
 return[[
 {
   "name": "nimbus-ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "./NimbusUI.lua",
   "repository": "https://github.com/n0namevnnek-web/NimbusUI",
   "author": "Footagesus",
@@ -30863,6 +30863,228 @@ end
 
 return ac end function a.N():typeof(__modImpl())local aa=a.cache.N if not aa then aa={c=__modImpl()}a.cache.N=aa end return aa.c end end do local function __modImpl()
 
+local aa=a.k()
+local ab=game:GetService"HttpService"
+local ac=aa.New
+local ad={}
+
+local function inviteCode(ae)
+if type(ae)~="string"then return nil end
+return ae:match"^https://discord%.gg/([%w%-]+)/?$"
+or ae:match"^https://discord%.com/invite/([%w%-]+)/?$"
+end
+
+local function count(ae)
+ae=tonumber(ae)
+if not ae or ae<0 then return nil end
+local af=tostring(math.floor(ae))
+return(af:reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,",""))
+end
+
+local function founded(ae)
+local af=tonumber(ae)
+if not af then return nil end
+local ag,ah=pcall(os.date,"!%b %Y",math.floor((af/4194304+1420070400000)/1000))
+return ag and ah or nil
+end
+
+function ad.New(ae,af)
+local ag=af or{}
+local ah={__type="DiscordBox",Title=ag.Name or"Discord Community"}
+local ai=inviteCode(ag.Invite)
+local aj=0
+local ak=true
+local function notify(al)
+af.WindUI:Notify{Title="Discord",Content=al,Duration=3}
+end
+local function corner(al,am)
+ac("UICorner",{CornerRadius=UDim.new(0,am),Parent=al})
+end
+local function text(al,am,an,ao,ap)
+return ac("TextLabel",{
+Parent=al,Text=am,TextSize=an,FontFace=Font.new(aa.Font,ao),
+BackgroundTransparency=1,Size=UDim2.new(1,0,0,an+5),
+TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,
+ThemeTag={TextColor3=ap or"Text"},
+})
+end
+local al=ac("Frame",{
+Name="DiscordBox",Parent=af.Parent,Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,BorderSizePixel=0,ClipsDescendants=true,
+ThemeTag={BackgroundColor3="ElementBackground"},
+})
+al.Destroying:Connect(function()
+ak=false
+aj+=1
+end)
+corner(al,14)
+ac("UIStroke",{Parent=al,Thickness=1,Transparency=0.8,ThemeTag={Color="Outline"}})
+ac("UIListLayout",{Parent=al,SortOrder=Enum.SortOrder.LayoutOrder})
+
+local am=ac("Frame",{
+Parent=al,Size=UDim2.new(1,0,0,96),BackgroundTransparency=1,LayoutOrder=1,
+})
+local an=ac("Frame",{
+Parent=am,Size=UDim2.new(1,0,0,64),BorderSizePixel=0,
+BackgroundColor3=Color3.new(1,1,1),ClipsDescendants=true,
+})
+local ao=typeof(ag.Accent)=="Color3"and ag.Accent or Color3.fromRGB(226,183,38)
+ac("UIGradient",{
+Parent=an,Rotation=90,
+Color=ColorSequence.new(ao,ao:Lerp(Color3.new(1,1,1),0.35)),
+})
+if type(ag.Banner)=="string"and ag.Banner:match"^rbxassetid://%d+$"then
+ac("ImageLabel",{
+Parent=an,Image=ag.Banner,Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,ScaleType=Enum.ScaleType.Crop,
+})
+end
+local ap=ac("Frame",{
+Parent=am,Position=UDim2.fromOffset(14,36),Size=UDim2.fromOffset(58,58),
+BackgroundColor3=Color3.fromRGB(25,27,31),BorderSizePixel=0,ClipsDescendants=true,
+})
+corner(ap,16)
+ac("UIStroke",{Parent=ap,Color=Color3.fromRGB(58,61,68),Thickness=2})
+local aq=ag.Icon or af.Window.Icon
+if type(aq)=="number"then aq="rbxassetid://"..aq end
+if type(aq)=="string"and aq:match"^rbxassetid://%d+$"then
+ac("ImageLabel",{
+Parent=ap,Image=aq,Size=UDim2.new(1,-6,1,-6),
+Position=UDim2.fromOffset(3,3),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,
+})
+else
+local ar=text(ap,"D",26,Enum.FontWeight.Bold)
+ar.Size=UDim2.fromScale(1,1)
+ar.TextXAlignment=Enum.TextXAlignment.Center
+end
+
+local ar=ac("Frame",{
+Parent=al,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,LayoutOrder=2,
+})
+ac("UIPadding",{
+Parent=ar,PaddingLeft=UDim.new(0,14),PaddingRight=UDim.new(0,14),
+PaddingTop=UDim.new(0,2),PaddingBottom=UDim.new(0,14),
+})
+ac("UIListLayout",{Parent=ar,Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder})
+local as=0
+local function row(at,au,av,aw)
+as+=1
+local ax=text(ar,at,au,av,aw)
+ax.LayoutOrder=as
+return ax
+end
+local at=row(ah.Title,16,Enum.FontWeight.SemiBold)
+if ag.Description and ag.Description~=""then
+row(tostring(ag.Description),12,Enum.FontWeight.Regular,"Placeholder")
+end
+local au=row("Server details unavailable",12,Enum.FontWeight.Medium,"Placeholder")
+au.RichText=true
+local av=row("",12,Enum.FontWeight.Regular,"Placeholder")
+av.Visible=false
+local function updateStats(aw,ax,ay)
+local az,aA=count(aw),count(ax)
+local aB={}
+if az then table.insert(aB,'<font color="#42C77A">●</font> '..az.." Online")end
+if aA then table.insert(aB,'<font color="#A1A1AA">●</font> '..aA.." Members")end
+au.Text=#aB>0 and table.concat(aB,"   ")or"Server details unavailable"
+av.Visible=type(ay)=="string"and ay~=""
+if av.Visible then av.Text="Created "..ay end
+end
+updateStats(ag.Online,ag.Members,ag.Founded)
+row(ag.Game or"ROBLOX",12,Enum.FontWeight.SemiBold)
+local aw=row("  "..tostring(ag.Tag or"Roblox Script").."  ",12,Enum.FontWeight.Medium,"Placeholder")
+aw.Size=UDim2.new(1,0,0,24)
+aw.TextXAlignment=Enum.TextXAlignment.Center
+aw.AutomaticSize=Enum.AutomaticSize.None
+aw.Size=UDim2.fromOffset(math.min(170,math.max(70,#aw.Text*7)),24)
+corner(aw,12)
+ac("UIStroke",{Parent=aw,Thickness=1,Transparency=0.8,ThemeTag={Color="Outline"}})
+as+=1
+local ax=ac("TextButton",{
+Parent=ar,LayoutOrder=as,Size=UDim2.new(1,0,0,34),
+BackgroundColor3=Color3.fromRGB(24,145,79),BorderSizePixel=0,
+Text="Copy Invite",TextColor3=Color3.new(1,1,1),TextSize=14,
+FontFace=Font.new(aa.Font,Enum.FontWeight.SemiBold),AutoButtonColor=true,
+})
+corner(ax,9)
+local ay=ax.Activated:Connect(function()
+if not ai then notify"Set a valid Discord invite first.";return end
+local ay="https://discord.gg/"..ai
+local az=setclipboard or toclipboard
+if type(az)=="function"and pcall(az,ay)then
+notify"Invite copied."
+else
+notify(ay)
+end
+end)
+local function refresh()
+if not ak then return end
+aj+=1
+local az=aj
+if not ai or ag.FetchStats==false then return end
+au.Text="Loading server details…"
+local aA=ai
+task.spawn(function()
+local aB="https://discord.com/api/v10/invites/"..aA.."?with_counts=true"
+local b,d=pcall(function()
+if type(aa.Request)=="function"then
+local b=aa.Request{Url=aB,Method="GET"}
+if b and(not b.StatusCode or b.StatusCode==200)then return b.Body end
+end
+if game.HttpGet then return game:HttpGet(aB)end
+return ab:GetAsync(aB)
+end)
+if not b or type(d)~="string"then return end
+local f,g=pcall(ab.JSONDecode,ab,d)
+if not f or type(g)~="table"or not ak or aj~=az then return end
+local h=g.guild or{}
+if not ag.Name and type(h.name)=="string"then at.Text=h.name;ah.Title=h.name end
+updateStats(g.approximate_presence_count or ag.Online,g.approximate_member_count or ag.Members,
+ag.Founded or founded(h.id))
+end)
+end
+function ah.SetInvite(az,aA)
+local aB=inviteCode(aA)
+if aB==ai then return end
+ai=aB
+aj+=1
+local b=aj
+updateStats(ag.Online,ag.Members,ag.Founded)
+if not ag.Name then
+ah.Title="Discord Community"
+at.Text=ah.Title
+end
+if ai then
+task.delay(0.6,function()
+if ak and aj==b then refresh()end
+end)
+end
+end
+function ah.Refresh(az)refresh()end
+function ah.SetTitle(az,aA)ah.Title=aA;at.Text=aA end
+local az={UIElements={Main=al}}
+function az.SetTitle(aA,aB)ah:SetTitle(aB)end
+function az.Highlight(aA)
+local aB=al:FindFirstChildOfClass"UIStroke"
+if aB then
+local b=aa.Tween(aB,0.2,{Transparency=0.1})
+b:Play()
+task.delay(0.5,function()if aB.Parent then aa.Tween(aB,0.2,{Transparency=0.8}):Play()end end)
+end
+end
+function az.Destroy(aA)
+ak=false
+aj+=1
+ay:Disconnect()
+al:Destroy()
+end
+ah.DiscordFrame=az
+refresh()
+return ah.__type,ah
+end
+return ad end function a.O():typeof(__modImpl())local aa=a.cache.O if not aa then aa={c=__modImpl()}a.cache.O=aa end return aa.c end end do local function __modImpl()
+
 local aa=a.k()local ab=
 aa.New
 
@@ -30970,7 +31192,7 @@ end)
 return af.__type,af
 end
 
-return ac end function a.O():typeof(__modImpl())local aa=a.cache.O if not aa then aa={c=__modImpl()}a.cache.O=aa end return aa.c end end do local function __modImpl()
+return ac end function a.P():typeof(__modImpl())local aa=a.cache.P if not aa then aa={c=__modImpl()}a.cache.P=aa end return aa.c end end do local function __modImpl()
 
 local aa={}
 
@@ -31378,7 +31600,7 @@ end
 return ap,am
 end
 
-return aa end function a.P():typeof(__modImpl())local aa=a.cache.P if not aa then aa={c=__modImpl()}a.cache.P=aa end return aa.c end end do local function __modImpl()
+return aa end function a.Q():typeof(__modImpl())local aa=a.cache.Q if not aa then aa={c=__modImpl()}a.cache.Q=aa end return aa.c end end do local function __modImpl()
 
 local aa={}
 
@@ -31479,13 +31701,13 @@ return an,ak
 end
 
 
-return aa end function a.Q():typeof(__modImpl())local aa=a.cache.Q if not aa then aa={c=__modImpl()}a.cache.Q=aa end return aa.c end end do local function __modImpl()
+return aa end function a.R():typeof(__modImpl())local aa=a.cache.R if not aa then aa={c=__modImpl()}a.cache.R=aa end return aa.c end end do local function __modImpl()
 local aa=a.k()local ab=
 aa.New local ac=
 aa.Tween
 
-local ad=a.P().New
-local ae=a.Q().New
+local ad=a.Q().New
+local ae=a.R().New
 
 local af={}
 
@@ -31624,7 +31846,7 @@ end
 return ai.__type,ai
 end
 
-return af end function a.R():typeof(__modImpl())local aa=a.cache.R if not aa then aa={c=__modImpl()}a.cache.R=aa end return aa.c end end do local function __modImpl()
+return af end function a.S():typeof(__modImpl())local aa=a.cache.S if not aa then aa={c=__modImpl()}a.cache.S=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -32047,7 +32269,7 @@ end)
 return ak.__type,ak
 end
 
-return ag end function a.S():typeof(__modImpl())local aa=a.cache.S if not aa then aa={c=__modImpl()}a.cache.S=aa end return aa.c end end do local function __modImpl()
+return ag end function a.T():typeof(__modImpl())local aa=a.cache.T if not aa then aa={c=__modImpl()}a.cache.T=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.k()
 local ac=aa.New
@@ -32326,7 +32548,7 @@ Update(ao.Value.Default,true)
 return ao.__type,ao
 end
 
-return ae end function a.T():typeof(__modImpl())local aa=a.cache.T if not aa then aa={c=__modImpl()}a.cache.T=aa end return aa.c end end do local function __modImpl()
+return ae end function a.U():typeof(__modImpl())local aa=a.cache.U if not aa then aa={c=__modImpl()}a.cache.U=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -32526,7 +32748,7 @@ end)
 return ak.__type,ak
 end
 
-return ag end function a.U():typeof(__modImpl())local aa=a.cache.U if not aa then aa={c=__modImpl()}a.cache.U=aa end return aa.c end end do local function __modImpl()
+return ag end function a.V():typeof(__modImpl())local aa=a.cache.V if not aa then aa={c=__modImpl()}a.cache.V=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.k()local ac=
 aa.New local ad=
@@ -32636,7 +32858,7 @@ end
 return aj.__type,aj
 end
 
-return ae end function a.V():typeof(__modImpl())local aa=a.cache.V if not aa then aa={c=__modImpl()}a.cache.V=aa end return aa.c end end do local function __modImpl()
+return ae end function a.W():typeof(__modImpl())local aa=a.cache.W if not aa then aa={c=__modImpl()}a.cache.W=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.k()
 local ae=aa.New
@@ -32664,7 +32886,7 @@ ai
 return"Divider",{__type="Divider",ElementFrame=aj}
 end
 
-return af end function a.W():typeof(__modImpl())local aa=a.cache.W if not aa then aa={c=__modImpl()}a.cache.W=aa end return aa.c end end do local function __modImpl()
+return af end function a.X():typeof(__modImpl())local aa=a.cache.X if not aa then aa={c=__modImpl()}a.cache.X=aa end return aa.c end end do local function __modImpl()
 local aa={}
 
 local ae=(cloneref or clonereference or function(ae)
@@ -33213,7 +33435,7 @@ end
 
 RecalculateCanvasSize()
 RecalculateListSize()
-else a.W()
+else a.X()
 :New{Parent=ap.UIElements.Menu.Frame.ScrollingFrame}
 end
 end
@@ -33346,7 +33568,7 @@ UpdatePosition
 return as
 end
 
-return aa end function a.X():typeof(__modImpl())local aa=a.cache.X if not aa then aa={c=__modImpl()}a.cache.X=aa end return aa.c end end do local function __modImpl()
+return aa end function a.Y():typeof(__modImpl())local aa=a.cache.Y if not aa then aa={c=__modImpl()}a.cache.Y=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -33362,7 +33584,7 @@ af.Tween
 
 local ai=a.E().New local aj=a.v()
 .New
-local ak=a.X().New local al=
+local ak=a.Y().New local al=
 
 workspace.CurrentCamera
 
@@ -33479,7 +33701,7 @@ end
 return ap.__type,ap
 end
 
-return am end function a.Y():typeof(__modImpl())local aa=a.cache.Y if not aa then aa={c=__modImpl()}a.cache.Y=aa end return aa.c end end do local function __modImpl()
+return am end function a.Z():typeof(__modImpl())local aa=a.cache.Z if not aa then aa={c=__modImpl()}a.cache.Z=aa end return aa.c end end do local function __modImpl()
 
 
 
@@ -33728,7 +33950,7 @@ end
 return table.concat(at)
 end
 
-return aa end function a.Z():typeof(__modImpl())local aa=a.cache.Z if not aa then aa={c=__modImpl()}a.cache.Z=aa end return aa.c end end do local function __modImpl()
+return aa end function a._():typeof(__modImpl())local aa=a.cache._ if not aa then aa={c=__modImpl()}a.cache._=aa end return aa.c end end do local function __modImpl()
 
 local aa={}
 
@@ -33736,7 +33958,7 @@ local af=a.k()
 local ag=af.New
 local ai=af.Tween
 
-local ak=a.Z()
+local ak=a._()
 
 function aa.New(al,am,an,ao,ap)
 local aq={
@@ -33967,13 +34189,13 @@ end
 return aq
 end
 
-return aa end function a._():typeof(__modImpl())local aa=a.cache._ if not aa then aa={c=__modImpl()}a.cache._=aa end return aa.c end end do local function __modImpl()
+return aa end function a.aa():typeof(__modImpl())local aa=a.cache.aa if not aa then aa={c=__modImpl()}a.cache.aa=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.k()local af=
 aa.New
 
 
-local ag=a._()
+local ag=a.aa()
 
 local ai={}
 
@@ -34069,7 +34291,7 @@ am.ElementFrame=ao.CodeFrame
 return am.__type,am
 end
 
-return ai end function a.aa():typeof(__modImpl())local aa=a.cache.aa if not aa then aa={c=__modImpl()}a.cache.aa=aa end return aa.c end end do local function __modImpl()
+return ai end function a.ab():typeof(__modImpl())local aa=a.cache.ab if not aa then aa={c=__modImpl()}a.cache.ab=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.k()
 local af=aa.New local ag=
@@ -34944,7 +35166,7 @@ end)
 return aw.__type,aw
 end
 
-return as end function a.ab():typeof(__modImpl())local aa=a.cache.ab if not aa then aa={c=__modImpl()}a.cache.ab=aa end return aa.c end end do local function __modImpl()
+return as end function a.ac():typeof(__modImpl())local aa=a.cache.ac if not aa then aa={c=__modImpl()}a.cache.ac=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.k()
 local af=aa.New
@@ -35323,7 +35545,7 @@ end)
 return an.__type,an
 end
 
-return ak end function a.ac():typeof(__modImpl())local aa=a.cache.ac if not aa then aa={c=__modImpl()}a.cache.ac=aa end return aa.c end end do local function __modImpl()
+return ak end function a.ad():typeof(__modImpl())local aa=a.cache.ad if not aa then aa={c=__modImpl()}a.cache.ad=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.k()
 local af=aa.New
@@ -35340,7 +35562,7 @@ BackgroundTransparency=1,
 return"Space",{__type="Space",ElementFrame=am}
 end
 
-return ai end function a.ad():typeof(__modImpl())local aa=a.cache.ad if not aa then aa={c=__modImpl()}a.cache.ad=aa end return aa.c end end do local function __modImpl()
+return ai end function a.ae():typeof(__modImpl())local aa=a.cache.ae if not aa then aa={c=__modImpl()}a.cache.ae=aa end return aa.c end end do local function __modImpl()
 local aa=a.k()
 local af=aa.New
 
@@ -35409,7 +35631,7 @@ end
 return am.__type,am
 end
 
-return ai end function a.ae():typeof(__modImpl())local aa=a.cache.ae if not aa then aa={c=__modImpl()}a.cache.ae=aa end return aa.c end end do local function __modImpl()
+return ai end function a.af():typeof(__modImpl())local aa=a.cache.af if not aa then aa={c=__modImpl()}a.cache.af=aa end return aa.c end end do local function __modImpl()
 local aa=a.k()
 local af=aa.New
 
@@ -35494,7 +35716,7 @@ al.Tab
 return am.__type,am
 end
 
-return ai end function a.af():typeof(__modImpl())local aa=a.cache.af if not aa then aa={c=__modImpl()}a.cache.af=aa end return aa.c end end do local function __modImpl()
+return ai end function a.ag():typeof(__modImpl())local aa=a.cache.ag if not aa then aa={c=__modImpl()}a.cache.ag=aa end return aa.c end end do local function __modImpl()
 local aa=a.k()
 local af=aa.New
 
@@ -35594,7 +35816,7 @@ end
 return am.__type,am
 end
 
-return ai end function a.ag():typeof(__modImpl())local aa=a.cache.ag if not aa then aa={c=__modImpl()}a.cache.ag=aa end return aa.c end end do local function __modImpl()
+return ai end function a.ah():typeof(__modImpl())local aa=a.cache.ah if not aa then aa={c=__modImpl()}a.cache.ah=aa end return aa.c end end do local function __modImpl()
 
 local aa=a.k()
 local af=aa.New
@@ -35681,7 +35903,7 @@ al.Tab
 return am.__type,am
 end
 
-return ai end function a.ah():typeof(__modImpl())local aa=a.cache.ah if not aa then aa={c=__modImpl()}a.cache.ah=aa end return aa.c end end do local function __modImpl()
+return ai end function a.ai():typeof(__modImpl())local aa=a.cache.ai if not aa then aa={c=__modImpl()}a.cache.ai=aa end return aa.c end end do local function __modImpl()
 local aa=(cloneref or clonereference or function(aa)
 return aa
 end)
@@ -35917,28 +36139,29 @@ ao.Main=at
 return ao.__type,ao
 end
 
-return al end function a.ai():typeof(__modImpl())local aa=a.cache.ai if not aa then aa={c=__modImpl()}a.cache.ai=aa end return aa.c end end do local function __modImpl()
+return al end function a.aj():typeof(__modImpl())local aa=a.cache.aj if not aa then aa={c=__modImpl()}a.cache.aj=aa end return aa.c end end do local function __modImpl()
 
 return{
 Elements={
 Paragraph=a.N(),
-Button=a.O(),
-Toggle=a.R(),
-Slider=a.S(),
-ProgressBar=a.T(),
-Keybind=a.U(),
-Input=a.V(),
-Dropdown=a.Y(),
-Code=a.aa(),
-Colorpicker=a.ab(),
-Section=a.ac(),
-Divider=a.W(),
-Space=a.ad(),
-Image=a.ae(),
-Group=a.af(),
-HStack=a.ag(),
-VStack=a.ah(),
-Viewport=a.ai(),
+DiscordBox=a.O(),
+Button=a.P(),
+Toggle=a.S(),
+Slider=a.T(),
+ProgressBar=a.U(),
+Keybind=a.V(),
+Input=a.W(),
+Dropdown=a.Z(),
+Code=a.ab(),
+Colorpicker=a.ac(),
+Section=a.ad(),
+Divider=a.X(),
+Space=a.ae(),
+Image=a.af(),
+Group=a.ag(),
+HStack=a.ah(),
+VStack=a.ai(),
+Viewport=a.aj(),
 
 },
 Load=function(aa,af,ai,ak,al,am,an,ao,ap)
@@ -36070,7 +36293,7 @@ end
 end
 end
 end,
-}end function a.aj():typeof(__modImpl())local aa=a.cache.aj if not aa then aa={c=__modImpl()}a.cache.aj=aa end return aa.c end end do local function __modImpl()
+}end function a.ak():typeof(__modImpl())local aa=a.cache.ak if not aa then aa={c=__modImpl()}a.cache.ak=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -36524,7 +36747,7 @@ end
 
 
 
-local aA=a.aj()
+local aA=a.ak()
 
 aA.Load(
 ar,
@@ -36718,7 +36941,7 @@ ao.OnChangeFunc(aq)
 end
 end
 
-return ao end function a.ak():typeof(__modImpl())local aa=a.cache.ak if not aa then aa={c=__modImpl()}a.cache.ak=aa end return aa.c end end do local function __modImpl()
+return ao end function a.al():typeof(__modImpl())local aa=a.cache.al if not aa then aa={c=__modImpl()}a.cache.al=aa end return aa.c end end do local function __modImpl()
 
 local aa={}
 
@@ -36727,7 +36950,7 @@ local af=a.k()
 local ai=af.New
 local ak=af.Tween
 
-local al=a.ak()
+local al=a.al()
 
 function aa.New(am,an,ao,ap,aq)
 local ar={
@@ -36896,7 +37119,7 @@ return ar
 end
 
 
-return aa end function a.al():typeof(__modImpl())local aa=a.cache.al if not aa then aa={c=__modImpl()}a.cache.al=aa end return aa.c end end do local function __modImpl()
+return aa end function a.am():typeof(__modImpl())local aa=a.cache.am if not aa then aa={c=__modImpl()}a.cache.am=aa end return aa.c end end do local function __modImpl()
 local aa={}
 aa.__index=aa
 
@@ -37016,7 +37239,7 @@ if af.Unsubscribe then af.Unsubscribe()end
 af.Overlay:Destroy()
 af.Overlay=nil
 end
-return aa end function a.am():typeof(__modImpl())local aa=a.cache.am if not aa then aa={c=__modImpl()}a.cache.am=aa end return aa.c end end do local function __modImpl()
+return aa end function a.an():typeof(__modImpl())local aa=a.cache.an if not aa then aa={c=__modImpl()}a.cache.an=aa end return aa.c end end do local function __modImpl()
 
 local aa={}
 
@@ -37126,44 +37349,31 @@ end,
 })
 
 local aw=ak.Discord or{}
-local ax=aw.Invite or""
-add("Section",{Title="Community"})
-local ay=add("Paragraph",{
-Title=aw.Name or"Discord Community",
-Desc=aw.Description or"Community updates, support and discussions.",
-Color=Color3.fromRGB(39,43,79),
-Buttons={{
-Title="Copy Discord invite",Icon="copy",
-Callback=function()
-if not(ax:match"^https://discord%.gg/[%w%-]+"or ax:match"^https://discord%.com/invite/[%w%-]+")then
-notify("Discord","Set a valid Discord invite first.")
-return
-end
-local ay=setclipboard or toclipboard
-if type(ay)=="function"then
-local az=pcall(ay,ax)
-notify("Discord",az and"Invite copied."or ax)
-else
-notify("Discord invite",ax)
-end
-end,
-}},
+add("Section",{Title="Community",Icon="message-circle"})
+local ax=add("DiscordBox",{
+Name=aw.Name,
+Description=aw.Description,
+Invite=aw.Invite or"",
+Icon=aw.Icon or af.Icon,
+Banner=aw.Banner,
+Accent=aw.Accent,
+Game=aw.Game,
+Tag=aw.Tag,
+Online=aw.Online,
+Members=aw.Members,
+Founded=aw.Founded,
+FetchStats=aw.FetchStats,
 })
-local az=Instance.new"UIStroke"
-az.Color=Color3.fromRGB(126,135,255)
-az.Transparency=0.35
-az.Thickness=1
-az.Parent=ay.ParagraphFrame.UIElements.Main
 if ak.EditDiscordInvite then
 add("Input",{
-Title="Discord invite URL",Value=ax,Placeholder="https://discord.gg/...",
-Callback=function(aA)ax=aA end,
+Title="Discord invite URL",Value=aw.Invite or"",Placeholder="https://discord.gg/...",
+Callback=function(ay)ax:SetInvite(ay)end,
 })
 end
 return al
 end
 
-return aa end function a.an():typeof(__modImpl())local aa=a.cache.an if not aa then aa={c=__modImpl()}a.cache.an=aa end return aa.c end end do local function __modImpl()
+return aa end function a.ao():typeof(__modImpl())local aa=a.cache.ao if not aa then aa={c=__modImpl()}a.cache.ao=aa end return aa.c end end do local function __modImpl()
 
 return{
 Tab="table-of-contents",
@@ -37177,7 +37387,7 @@ Dropdown="chevrons-up-down",
 Code="terminal",
 Colorpicker="palette",
 ProgressBar="chart-bar",
-}end function a.ao():typeof(__modImpl())local aa=a.cache.ao if not aa then aa={c=__modImpl()}a.cache.ao=aa end return aa.c end end do local function __modImpl()
+}end function a.ap():typeof(__modImpl())local aa=a.cache.ap if not aa then aa={c=__modImpl()}a.cache.ap=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -37202,7 +37412,7 @@ Radius=22,
 Width=400,
 MaxHeight=380,
 
-Icons=a.ao(),
+Icons=a.ap(),
 }
 
 local aq=ak("TextBox",{
@@ -37717,7 +37927,7 @@ end)
 return ap
 end
 
-return af end function a.ap():typeof(__modImpl())local aa=a.cache.ap if not aa then aa={c=__modImpl()}a.cache.ap=aa end return aa.c end end do local function __modImpl()
+return af end function a.aq():typeof(__modImpl())local aa=a.cache.aq if not aa then aa={c=__modImpl()}a.cache.aq=aa end return aa.c end end do local function __modImpl()
 
 
 
@@ -39398,8 +39608,8 @@ if aw.OpenButton and typeof(aw.OpenButton)=="table"then
 aw:EditOpenButton(aw.OpenButton)
 end
 
-local C=a.ak()
-local F=a.al()
+local C=a.al()
+local F=a.am()
 local G=C.Init(aw,av.WindUI,av.WindUI.TooltipGui)
 G:OnChange(function(H)
 aw.CurrentTab=H
@@ -39410,7 +39620,7 @@ aw.TabModule=G
 function aw.ShowActive(H)
 if aw.Destroyed then return end
 if not aw.ActivePanel then
-aw.ActivePanel=a.am().new(aw)
+aw.ActivePanel=a.an().new(aw)
 end
 aw.ActivePanel:Show()
 end
@@ -39419,7 +39629,7 @@ if aw.ActivePanel then aw.ActivePanel:Hide()end
 end
 function aw.CreateControlCenter(H,J)
 if not aw.ControlCenter then
-aw.ControlCenter=a.an().new(aw,av.WindUI,J or{})
+aw.ControlCenter=a.ao().new(aw,av.WindUI,J or{})
 end
 return aw.ControlCenter
 end
@@ -39873,7 +40083,7 @@ end)
 
 
 if not aw.HideSearchBar then
-local Q=a.ap()
+local Q=a.aq()
 local R=false
 
 
@@ -39962,7 +40172,7 @@ end
 
 
 return aw
-end end function a.aq():typeof(__modImpl())local aa=a.cache.aq if not aa then aa={c=__modImpl()}a.cache.aq=aa end return aa.c end end end
+end end function a.ar():typeof(__modImpl())local aa=a.cache.ar if not aa then aa={c=__modImpl()}a.cache.ar=aa end return aa.c end end end
 
 local aa={
 Window=nil,
@@ -40272,7 +40482,7 @@ aa:SetTheme"Dark"
 aa:SetLanguage(au.Language)
 
 function aa.CreateWindow(aB,b)
-local d=a.aq()
+local d=a.ar()
 
 if not am:IsStudio()and writefile then
 if not isfolder"WindUI"then

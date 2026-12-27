@@ -55,9 +55,12 @@ Main:Slider({
 Window:CreateControlCenter({
     Title = "Control Center",
     Discord = {
-        Name = "Discord Community",
-        Description = "Updates, support and community discussions.",
-        Invite = "", -- Put your https://discord.gg/... invite here
+        Name = "NNVN Hub | Support 70+ Games",
+        Icon = "rbxassetid://116357861827177",
+        Invite = "https://discord.gg/GXxVru4mP",
+        Game = "ROBLOX",
+        Tag = "Roblox Script",
+        FetchStats = true,
     },
     EditDiscordInvite = true,
     Topbar = true,

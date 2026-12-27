@@ -106,38 +106,25 @@ function ControlCenter.new(window, wind, options)
     })
 
     local discord = options.Discord or {}
-    local invite = discord.Invite or ""
-    add("Section", { Title = "Community" })
-    local card = add("Paragraph", {
-        Title = discord.Name or "Discord Community",
-        Desc = discord.Description or "Community updates, support and discussions.",
-        Color = Color3.fromRGB(39, 43, 79),
-        Buttons = {{
-            Title = "Copy Discord invite", Icon = "copy",
-            Callback = function()
-                if not (invite:match("^https://discord%.gg/[%w%-]+") or invite:match("^https://discord%.com/invite/[%w%-]+")) then
-                    notify("Discord", "Set a valid Discord invite first.")
-                    return
-                end
-                local copy = setclipboard or toclipboard
-                if type(copy) == "function" then
-                    local ok = pcall(copy, invite)
-                    notify("Discord", ok and "Invite copied." or invite)
-                else
-                    notify("Discord invite", invite)
-                end
-            end,
-        }},
+    add("Section", { Title = "Community", Icon = "message-circle" })
+    local card = add("DiscordBox", {
+        Name = discord.Name,
+        Description = discord.Description,
+        Invite = discord.Invite or "",
+        Icon = discord.Icon or window.Icon,
+        Banner = discord.Banner,
+        Accent = discord.Accent,
+        Game = discord.Game,
+        Tag = discord.Tag,
+        Online = discord.Online,
+        Members = discord.Members,
+        Founded = discord.Founded,
+        FetchStats = discord.FetchStats,
     })
-    local stroke = Instance.new("UIStroke")
-    stroke.Color = Color3.fromRGB(126, 135, 255)
-    stroke.Transparency = 0.35
-    stroke.Thickness = 1
-    stroke.Parent = card.ParagraphFrame.UIElements.Main
     if options.EditDiscordInvite then
         add("Input", {
-            Title = "Discord invite URL", Value = invite, Placeholder = "https://discord.gg/...",
-            Callback = function(value) invite = value end,
+            Title = "Discord invite URL", Value = discord.Invite or "", Placeholder = "https://discord.gg/...",
+            Callback = function(value) card:SetInvite(value) end,
         })
     end
     return tab
