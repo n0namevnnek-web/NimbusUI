@@ -43,9 +43,10 @@ function Element:New(config)
             ThemeTag = { TextColor3 = colorKey or "Text" },
         })
     end
+    local cardHeight = (opts.Description and opts.Description ~= "") and 364 or 338
     local root = New("Frame", {
-        Name = "DiscordBox", Parent = config.Parent, Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, ClipsDescendants = true,
+        Name = "DiscordBox", Parent = config.Parent, Size = UDim2.new(1, 0, 0, cardHeight),
+        BorderSizePixel = 0, ClipsDescendants = true,
         ThemeTag = { BackgroundColor3 = "ElementBackground" },
     })
     root.Destroying:Connect(function()
@@ -57,10 +58,10 @@ function Element:New(config)
     New("UIListLayout", { Parent = root, SortOrder = Enum.SortOrder.LayoutOrder })
 
     local header = New("Frame", {
-        Parent = root, Size = UDim2.new(1, 0, 0, 96), BackgroundTransparency = 1, LayoutOrder = 1,
+        Parent = root, Size = UDim2.new(1, 0, 0, 104), BackgroundTransparency = 1, LayoutOrder = 1,
     })
     local banner = New("Frame", {
-        Parent = header, Size = UDim2.new(1, 0, 0, 64), BorderSizePixel = 0,
+        Parent = header, Size = UDim2.new(1, 0, 0, 70), BorderSizePixel = 0,
         BackgroundColor3 = Color3.new(1, 1, 1), ClipsDescendants = true,
     })
     local accent = typeof(opts.Accent) == "Color3" and opts.Accent or Color3.fromRGB(226, 183, 38)
@@ -75,7 +76,7 @@ function Element:New(config)
         })
     end
     local avatar = New("Frame", {
-        Parent = header, Position = UDim2.fromOffset(14, 36), Size = UDim2.fromOffset(58, 58),
+        Parent = header, Position = UDim2.fromOffset(16, 38), Size = UDim2.fromOffset(62, 62),
         BackgroundColor3 = Color3.fromRGB(25, 27, 31), BorderSizePixel = 0, ClipsDescendants = true,
     })
     corner(avatar, 16)
@@ -94,14 +95,14 @@ function Element:New(config)
     end
 
     local body = New("Frame", {
-        Parent = root, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        Parent = root, Size = UDim2.new(1, 0, 0, cardHeight - 104),
         BackgroundTransparency = 1, LayoutOrder = 2,
     })
     New("UIPadding", {
-        Parent = body, PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14),
-        PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 14),
+        Parent = body, PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16),
+        PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 16),
     })
-    New("UIListLayout", { Parent = body, Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder })
+    New("UIListLayout", { Parent = body, Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder })
     local order = 0
     local function row(value, size, weight, colorKey)
         order += 1
@@ -109,13 +110,14 @@ function Element:New(config)
         item.LayoutOrder = order
         return item
     end
-    local title = row(box.Title, 16, Enum.FontWeight.SemiBold)
+    local title = row(box.Title, 17, Enum.FontWeight.SemiBold)
+    title.Size = UDim2.new(1, 0, 0, 25)
     if opts.Description and opts.Description ~= "" then
         row(tostring(opts.Description), 12, Enum.FontWeight.Regular, "Placeholder")
     end
-    local stats = row("Server details unavailable", 12, Enum.FontWeight.Medium, "Placeholder")
+    local stats = row("Server details unavailable", 13, Enum.FontWeight.Medium, "Placeholder")
     stats.RichText = true
-    local date = row("", 12, Enum.FontWeight.Regular, "Placeholder")
+    local date = row("", 13, Enum.FontWeight.Regular, "Placeholder")
     date.Visible = false
     local function updateStats(online, members, created)
         local o, m = count(online), count(members)
@@ -127,17 +129,17 @@ function Element:New(config)
         if date.Visible then date.Text = "Created " .. created end
     end
     updateStats(opts.Online, opts.Members, opts.Founded)
-    row(opts.Game or "ROBLOX", 12, Enum.FontWeight.SemiBold)
-    local tag = row("  " .. tostring(opts.Tag or "Roblox Script") .. "  ", 12, Enum.FontWeight.Medium, "Placeholder")
-    tag.Size = UDim2.new(1, 0, 0, 24)
+    row(opts.Game or "ROBLOX", 13, Enum.FontWeight.SemiBold)
+    local tag = row("  " .. tostring(opts.Tag or "Roblox Script") .. "  ", 13, Enum.FontWeight.Medium, "Placeholder")
+    tag.Size = UDim2.new(1, 0, 0, 27)
     tag.TextXAlignment = Enum.TextXAlignment.Center
     tag.AutomaticSize = Enum.AutomaticSize.None
-    tag.Size = UDim2.fromOffset(math.min(170, math.max(70, #tag.Text * 7)), 24)
-    corner(tag, 12)
+    tag.Size = UDim2.fromOffset(math.min(180, math.max(78, #tag.Text * 7)), 27)
+    corner(tag, 13)
     New("UIStroke", { Parent = tag, Thickness = 1, Transparency = 0.8, ThemeTag = { Color = "Outline" } })
     order += 1
     local copyButton = New("TextButton", {
-        Parent = body, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 34),
+        Parent = body, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 38),
         BackgroundColor3 = Color3.fromRGB(24, 145, 79), BorderSizePixel = 0,
         Text = "Copy Invite", TextColor3 = Color3.new(1, 1, 1), TextSize = 14,
         FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold), AutoButtonColor = true,

@@ -26764,7 +26764,7 @@ New=a.r().New
 return[[
 {
   "name": "nimbus-ui",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "main": "./NimbusUI.lua",
   "repository": "https://github.com/n0namevnnek-web/NimbusUI",
   "author": "Footagesus",
@@ -30908,178 +30908,180 @@ TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,
 ThemeTag={TextColor3=ap or"Text"},
 })
 end
-local al=ac("Frame",{
-Name="DiscordBox",Parent=af.Parent,Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,BorderSizePixel=0,ClipsDescendants=true,
+local al=(ag.Description and ag.Description~="")and 364 or 338
+local am=ac("Frame",{
+Name="DiscordBox",Parent=af.Parent,Size=UDim2.new(1,0,0,al),
+BorderSizePixel=0,ClipsDescendants=true,
 ThemeTag={BackgroundColor3="ElementBackground"},
 })
-al.Destroying:Connect(function()
+am.Destroying:Connect(function()
 ak=false
 aj+=1
 end)
-corner(al,14)
-ac("UIStroke",{Parent=al,Thickness=1,Transparency=0.8,ThemeTag={Color="Outline"}})
-ac("UIListLayout",{Parent=al,SortOrder=Enum.SortOrder.LayoutOrder})
+corner(am,14)
+ac("UIStroke",{Parent=am,Thickness=1,Transparency=0.8,ThemeTag={Color="Outline"}})
+ac("UIListLayout",{Parent=am,SortOrder=Enum.SortOrder.LayoutOrder})
 
-local am=ac("Frame",{
-Parent=al,Size=UDim2.new(1,0,0,96),BackgroundTransparency=1,LayoutOrder=1,
-})
 local an=ac("Frame",{
-Parent=am,Size=UDim2.new(1,0,0,64),BorderSizePixel=0,
+Parent=am,Size=UDim2.new(1,0,0,104),BackgroundTransparency=1,LayoutOrder=1,
+})
+local ao=ac("Frame",{
+Parent=an,Size=UDim2.new(1,0,0,70),BorderSizePixel=0,
 BackgroundColor3=Color3.new(1,1,1),ClipsDescendants=true,
 })
-local ao=typeof(ag.Accent)=="Color3"and ag.Accent or Color3.fromRGB(226,183,38)
+local ap=typeof(ag.Accent)=="Color3"and ag.Accent or Color3.fromRGB(226,183,38)
 ac("UIGradient",{
-Parent=an,Rotation=90,
-Color=ColorSequence.new(ao,ao:Lerp(Color3.new(1,1,1),0.35)),
+Parent=ao,Rotation=90,
+Color=ColorSequence.new(ap,ap:Lerp(Color3.new(1,1,1),0.35)),
 })
 if type(ag.Banner)=="string"and ag.Banner:match"^rbxassetid://%d+$"then
 ac("ImageLabel",{
-Parent=an,Image=ag.Banner,Size=UDim2.fromScale(1,1),
+Parent=ao,Image=ag.Banner,Size=UDim2.fromScale(1,1),
 BackgroundTransparency=1,ScaleType=Enum.ScaleType.Crop,
 })
 end
-local ap=ac("Frame",{
-Parent=am,Position=UDim2.fromOffset(14,36),Size=UDim2.fromOffset(58,58),
+local aq=ac("Frame",{
+Parent=an,Position=UDim2.fromOffset(16,38),Size=UDim2.fromOffset(62,62),
 BackgroundColor3=Color3.fromRGB(25,27,31),BorderSizePixel=0,ClipsDescendants=true,
 })
-corner(ap,16)
-ac("UIStroke",{Parent=ap,Color=Color3.fromRGB(58,61,68),Thickness=2})
-local aq=ag.Icon or af.Window.Icon
-if type(aq)=="number"then aq="rbxassetid://"..aq end
-if type(aq)=="string"and aq:match"^rbxassetid://%d+$"then
+corner(aq,16)
+ac("UIStroke",{Parent=aq,Color=Color3.fromRGB(58,61,68),Thickness=2})
+local ar=ag.Icon or af.Window.Icon
+if type(ar)=="number"then ar="rbxassetid://"..ar end
+if type(ar)=="string"and ar:match"^rbxassetid://%d+$"then
 ac("ImageLabel",{
-Parent=ap,Image=aq,Size=UDim2.new(1,-6,1,-6),
+Parent=aq,Image=ar,Size=UDim2.new(1,-6,1,-6),
 Position=UDim2.fromOffset(3,3),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,
 })
 else
-local ar=text(ap,"D",26,Enum.FontWeight.Bold)
-ar.Size=UDim2.fromScale(1,1)
-ar.TextXAlignment=Enum.TextXAlignment.Center
+local as=text(aq,"D",26,Enum.FontWeight.Bold)
+as.Size=UDim2.fromScale(1,1)
+as.TextXAlignment=Enum.TextXAlignment.Center
 end
 
-local ar=ac("Frame",{
-Parent=al,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+local as=ac("Frame",{
+Parent=am,Size=UDim2.new(1,0,0,al-104),
 BackgroundTransparency=1,LayoutOrder=2,
 })
 ac("UIPadding",{
-Parent=ar,PaddingLeft=UDim.new(0,14),PaddingRight=UDim.new(0,14),
-PaddingTop=UDim.new(0,2),PaddingBottom=UDim.new(0,14),
+Parent=as,PaddingLeft=UDim.new(0,16),PaddingRight=UDim.new(0,16),
+PaddingTop=UDim.new(0,6),PaddingBottom=UDim.new(0,16),
 })
-ac("UIListLayout",{Parent=ar,Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder})
-local as=0
-local function row(at,au,av,aw)
-as+=1
-local ax=text(ar,at,au,av,aw)
-ax.LayoutOrder=as
-return ax
+ac("UIListLayout",{Parent=as,Padding=UDim.new(0,7),SortOrder=Enum.SortOrder.LayoutOrder})
+local at=0
+local function row(au,av,aw,ax)
+at+=1
+local ay=text(as,au,av,aw,ax)
+ay.LayoutOrder=at
+return ay
 end
-local at=row(ah.Title,16,Enum.FontWeight.SemiBold)
+local au=row(ah.Title,17,Enum.FontWeight.SemiBold)
+au.Size=UDim2.new(1,0,0,25)
 if ag.Description and ag.Description~=""then
 row(tostring(ag.Description),12,Enum.FontWeight.Regular,"Placeholder")
 end
-local au=row("Server details unavailable",12,Enum.FontWeight.Medium,"Placeholder")
-au.RichText=true
-local av=row("",12,Enum.FontWeight.Regular,"Placeholder")
-av.Visible=false
-local function updateStats(aw,ax,ay)
-local az,aA=count(aw),count(ax)
-local aB={}
-if az then table.insert(aB,'<font color="#42C77A">●</font> '..az.." Online")end
-if aA then table.insert(aB,'<font color="#A1A1AA">●</font> '..aA.." Members")end
-au.Text=#aB>0 and table.concat(aB,"   ")or"Server details unavailable"
-av.Visible=type(ay)=="string"and ay~=""
-if av.Visible then av.Text="Created "..ay end
+local av=row("Server details unavailable",13,Enum.FontWeight.Medium,"Placeholder")
+av.RichText=true
+local aw=row("",13,Enum.FontWeight.Regular,"Placeholder")
+aw.Visible=false
+local function updateStats(ax,ay,az)
+local aA,aB=count(ax),count(ay)
+local b={}
+if aA then table.insert(b,'<font color="#42C77A">●</font> '..aA.." Online")end
+if aB then table.insert(b,'<font color="#A1A1AA">●</font> '..aB.." Members")end
+av.Text=#b>0 and table.concat(b,"   ")or"Server details unavailable"
+aw.Visible=type(az)=="string"and az~=""
+if aw.Visible then aw.Text="Created "..az end
 end
 updateStats(ag.Online,ag.Members,ag.Founded)
-row(ag.Game or"ROBLOX",12,Enum.FontWeight.SemiBold)
-local aw=row("  "..tostring(ag.Tag or"Roblox Script").."  ",12,Enum.FontWeight.Medium,"Placeholder")
-aw.Size=UDim2.new(1,0,0,24)
-aw.TextXAlignment=Enum.TextXAlignment.Center
-aw.AutomaticSize=Enum.AutomaticSize.None
-aw.Size=UDim2.fromOffset(math.min(170,math.max(70,#aw.Text*7)),24)
-corner(aw,12)
-ac("UIStroke",{Parent=aw,Thickness=1,Transparency=0.8,ThemeTag={Color="Outline"}})
-as+=1
-local ax=ac("TextButton",{
-Parent=ar,LayoutOrder=as,Size=UDim2.new(1,0,0,34),
+row(ag.Game or"ROBLOX",13,Enum.FontWeight.SemiBold)
+local ax=row("  "..tostring(ag.Tag or"Roblox Script").."  ",13,Enum.FontWeight.Medium,"Placeholder")
+ax.Size=UDim2.new(1,0,0,27)
+ax.TextXAlignment=Enum.TextXAlignment.Center
+ax.AutomaticSize=Enum.AutomaticSize.None
+ax.Size=UDim2.fromOffset(math.min(180,math.max(78,#ax.Text*7)),27)
+corner(ax,13)
+ac("UIStroke",{Parent=ax,Thickness=1,Transparency=0.8,ThemeTag={Color="Outline"}})
+at+=1
+local ay=ac("TextButton",{
+Parent=as,LayoutOrder=at,Size=UDim2.new(1,0,0,38),
 BackgroundColor3=Color3.fromRGB(24,145,79),BorderSizePixel=0,
 Text="Copy Invite",TextColor3=Color3.new(1,1,1),TextSize=14,
 FontFace=Font.new(aa.Font,Enum.FontWeight.SemiBold),AutoButtonColor=true,
 })
-corner(ax,9)
-local ay=ax.Activated:Connect(function()
+corner(ay,9)
+local az=ay.Activated:Connect(function()
 if not ai then notify"Set a valid Discord invite first.";return end
-local ay="https://discord.gg/"..ai
-local az=setclipboard or toclipboard
-if type(az)=="function"and pcall(az,ay)then
+local az="https://discord.gg/"..ai
+local aA=setclipboard or toclipboard
+if type(aA)=="function"and pcall(aA,az)then
 notify"Invite copied."
 else
-notify(ay)
+notify(az)
 end
 end)
 local function refresh()
 if not ak then return end
 aj+=1
-local az=aj
+local aA=aj
 if not ai or ag.FetchStats==false then return end
-au.Text="Loading server details…"
-local aA=ai
+av.Text="Loading server details…"
+local aB=ai
 task.spawn(function()
-local aB="https://discord.com/api/v10/invites/"..aA.."?with_counts=true"
-local b,d=pcall(function()
+local b="https://discord.com/api/v10/invites/"..aB.."?with_counts=true"
+local d,f=pcall(function()
 if type(aa.Request)=="function"then
-local b=aa.Request{Url=aB,Method="GET"}
-if b and(not b.StatusCode or b.StatusCode==200)then return b.Body end
+local d=aa.Request{Url=b,Method="GET"}
+if d and(not d.StatusCode or d.StatusCode==200)then return d.Body end
 end
-if game.HttpGet then return game:HttpGet(aB)end
-return ab:GetAsync(aB)
+if game.HttpGet then return game:HttpGet(b)end
+return ab:GetAsync(b)
 end)
-if not b or type(d)~="string"then return end
-local f,g=pcall(ab.JSONDecode,ab,d)
-if not f or type(g)~="table"or not ak or aj~=az then return end
-local h=g.guild or{}
-if not ag.Name and type(h.name)=="string"then at.Text=h.name;ah.Title=h.name end
-updateStats(g.approximate_presence_count or ag.Online,g.approximate_member_count or ag.Members,
-ag.Founded or founded(h.id))
+if not d or type(f)~="string"then return end
+local g,h=pcall(ab.JSONDecode,ab,f)
+if not g or type(h)~="table"or not ak or aj~=aA then return end
+local i=h.guild or{}
+if not ag.Name and type(i.name)=="string"then au.Text=i.name;ah.Title=i.name end
+updateStats(h.approximate_presence_count or ag.Online,h.approximate_member_count or ag.Members,
+ag.Founded or founded(i.id))
 end)
 end
-function ah.SetInvite(az,aA)
-local aB=inviteCode(aA)
-if aB==ai then return end
-ai=aB
+function ah.SetInvite(aA,aB)
+local b=inviteCode(aB)
+if b==ai then return end
+ai=b
 aj+=1
-local b=aj
+local d=aj
 updateStats(ag.Online,ag.Members,ag.Founded)
 if not ag.Name then
 ah.Title="Discord Community"
-at.Text=ah.Title
+au.Text=ah.Title
 end
 if ai then
 task.delay(0.6,function()
-if ak and aj==b then refresh()end
+if ak and aj==d then refresh()end
 end)
 end
 end
-function ah.Refresh(az)refresh()end
-function ah.SetTitle(az,aA)ah.Title=aA;at.Text=aA end
-local az={UIElements={Main=al}}
-function az.SetTitle(aA,aB)ah:SetTitle(aB)end
-function az.Highlight(aA)
-local aB=al:FindFirstChildOfClass"UIStroke"
-if aB then
-local b=aa.Tween(aB,0.2,{Transparency=0.1})
-b:Play()
-task.delay(0.5,function()if aB.Parent then aa.Tween(aB,0.2,{Transparency=0.8}):Play()end end)
+function ah.Refresh(aA)refresh()end
+function ah.SetTitle(aA,aB)ah.Title=aB;au.Text=aB end
+local aA={UIElements={Main=am}}
+function aA.SetTitle(aB,b)ah:SetTitle(b)end
+function aA.Highlight(aB)
+local b=am:FindFirstChildOfClass"UIStroke"
+if b then
+local d=aa.Tween(b,0.2,{Transparency=0.1})
+d:Play()
+task.delay(0.5,function()if b.Parent then aa.Tween(b,0.2,{Transparency=0.8}):Play()end end)
 end
 end
-function az.Destroy(aA)
+function aA.Destroy(aB)
 ak=false
 aj+=1
-ay:Disconnect()
-al:Destroy()
+az:Disconnect()
+am:Destroy()
 end
-ah.DiscordFrame=az
+ah.DiscordFrame=aA
 refresh()
 return ah.__type,ah
 end
@@ -37120,260 +37122,323 @@ end
 
 
 return aa end function a.am():typeof(__modImpl())local aa=a.cache.am if not aa then aa={c=__modImpl()}a.cache.am=aa end return aa.c end end do local function __modImpl()
-local aa={}
-aa.__index=aa
+local aa=a.k()
+local af={}
+af.__index=af
 
-local function make(af,ai,ak)
-local al=Instance.new(af)
-for am,an in pairs(ai)do al[am]=an end
-al.Parent=ak
-return al
+local function new(ai,ak,al)
+ak.Parent=al
+return aa.New(ai,ak)
 end
-local function round(af,ai)
-make("UICorner",{CornerRadius=UDim.new(0,ai)},af)
+local function round(ai,ak)
+new("UICorner",{CornerRadius=UDim.new(0,ak)},ai)
 end
-local function label(af,ai,ak,al,am,an)
-return make("TextLabel",{
-Text=ai,Size=ak,Position=al,BackgroundTransparency=1,
-TextColor3=an or Color3.fromRGB(232,236,243),TextSize=14,
-Font=am or Enum.Font.Gotham,TextXAlignment=Enum.TextXAlignment.Left,
-TextTruncate=Enum.TextTruncate.AtEnd,
-},af)
+local function label(ai,ak,al,am,an,ao,ap)
+return new("TextLabel",{
+Text=ak,Size=al,Position=am,BackgroundTransparency=1,
+FontFace=Font.new(aa.Font,ao or Enum.FontWeight.Regular),
+TextSize=an,TextXAlignment=Enum.TextXAlignment.Left,
+TextYAlignment=Enum.TextYAlignment.Center,TextTruncate=Enum.TextTruncate.AtEnd,
+ZIndex=1004,ThemeTag={TextColor3=ap or"Text"},
+},ai)
 end
-local function button(af,ai,ak,al,am,an)
-local ao=make("TextButton",{
-Text=ai,Size=ak,Position=al,AutoButtonColor=true,
-BackgroundColor3=an or Color3.fromRGB(46,53,65),TextColor3=Color3.fromRGB(240,243,248),
-Font=Enum.Font.GothamMedium,TextSize=12,BorderSizePixel=0,
-},af)
-round(ao,8)
-ao.Activated:Connect(am)
-return ao
+local function button(ai,ak,al,am,an,ao)
+local ap=new("TextButton",{
+Text=ak,Size=al,Position=am,
+FontFace=Font.new(aa.Font,Enum.FontWeight.SemiBold),TextSize=12,
+ZIndex=1004,AutoButtonColor=true,
+ThemeTag={BackgroundColor3=ao or"ElementBackground",TextColor3="Text"},
+},ai)
+round(ap,8)
+ap.Activated:Connect(an)
+return ap
 end
 
-function aa.new(af)
-local ai=setmetatable({Window=af,Pending=false,ShowAll=false},aa)
-local ak=make("TextButton",{
+function af.new(ai)
+local ak=setmetatable({Window=ai,Pending=false,ShowAll=false},af)
+local al=new("TextButton",{
 Name="NimbusActiveOverlay",Text="",Size=UDim2.fromScale(1,1),
-BackgroundColor3=Color3.fromRGB(5,8,14),BackgroundTransparency=0.4,
-BorderSizePixel=0,AutoButtonColor=false,ZIndex=1000,Visible=false,
-},af.Parent)
-ai.Overlay=ak
-ak.Activated:Connect(function()ai:Hide()end)
-local al=make("Frame",{
-Name="Panel",Size=UDim2.fromScale(0.8,0.7),AnchorPoint=Vector2.new(0.5,0.5),
-Position=UDim2.fromScale(0.5,0.5),BackgroundColor3=Color3.fromRGB(24,29,38),
-BorderSizePixel=0,Active=true,ZIndex=1001,
-},ak)
-round(al,16)
-make("UISizeConstraint",{MaxSize=Vector2.new(500,520)},al)
-make("UIStroke",{Color=Color3.fromRGB(75,86,102),Transparency=0.25,Thickness=1},al)
-ai.Title=label(al,"Active functions",UDim2.new(1,-100,0,28),UDim2.fromOffset(18,13),Enum.Font.GothamBold)
-ai.Title.TextSize=17
-label(al,"Manage enabled toggles",UDim2.new(1,-35,0,22),UDim2.fromOffset(18,42),nil,Color3.fromRGB(151,162,179))
-button(al,"Close",UDim2.fromOffset(62,30),UDim2.new(1,-78,0,16),function()ai:Hide()end)
-button(al,"Disable all",UDim2.fromOffset(95,30),UDim2.new(1,-111,1,-40),function()
-af.Activity:DisableAll()
-end,Color3.fromRGB(103,49,55))
-ai.Filter=button(al,"Show all",UDim2.fromOffset(84,30),UDim2.new(0,16,1,-40),function()
-ai.ShowAll=not ai.ShowAll
-ai.Filter.Text=ai.ShowAll and"Active only"or"Show all"
-ai:Render()
-end)
-ai.List=make("ScrollingFrame",{
-Size=UDim2.new(1,-32,1,-112),Position=UDim2.fromOffset(16,72),
-BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,
-CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,
+BackgroundColor3=Color3.fromRGB(3,6,12),BackgroundTransparency=0.48,
+AutoButtonColor=false,ZIndex=1000,Visible=false,
+},ai.Parent)
+ak.Overlay=al
+al.Activated:Connect(function()ak:Hide()end)
+local am=new("Frame",{
+Name="ActiveFunctionsPanel",Size=UDim2.new(0.9,0,0.72,0),
+AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
+Active=true,ZIndex=1001,ThemeTag={BackgroundColor3="Background"},
 },al)
-ai.Unsubscribe=af.Activity:Subscribe(function()
-if not ak.Visible or ai.Pending then return end
-ai.Pending=true
+ak.Panel=am
+round(am,14)
+new("UISizeConstraint",{MaxSize=Vector2.new(440,470)},am)
+new("UIStroke",{Thickness=1,Transparency=0.42,ThemeTag={Color="Outline"}},am)
+local an=new("Frame",{Size=UDim2.new(1,0,0,54),BackgroundTransparency=1,ZIndex=1002},am)
+label(an,"ACTIVE FUNCTIONS",UDim2.new(1,-106,0,19),UDim2.fromOffset(18,9),13,Enum.FontWeight.Bold)
+ak.Count=label(an,"0 running",UDim2.new(1,-106,0,16),UDim2.fromOffset(18,29),11,Enum.FontWeight.Medium,"Placeholder")
+button(an,"Close",UDim2.fromOffset(66,28),UDim2.new(1,-82,0,13),function()ak:Hide()end)
+new("Frame",{
+Size=UDim2.new(1,-28,0,1),Position=UDim2.fromOffset(14,53),
+BackgroundTransparency=0.65,ZIndex=1003,ThemeTag={BackgroundColor3="Outline"},
+},am)
+local ao=new("Frame",{
+Size=UDim2.new(1,-28,0,36),Position=UDim2.fromOffset(14,66),
+ZIndex=1002,ThemeTag={BackgroundColor3="ElementBackground"},
+},am)
+round(ao,9)
+new("UIStroke",{Thickness=1,Transparency=0.7,ThemeTag={Color="Outline"}},ao)
+label(ao,"⌕",UDim2.fromOffset(20,32),UDim2.fromOffset(12,2),19,Enum.FontWeight.Regular,"Placeholder")
+ak.Search=new("TextBox",{
+Size=UDim2.new(1,-46,1,0),Position=UDim2.fromOffset(38,0),
+BackgroundTransparency=1,Text="",PlaceholderText="Search functions or tabs...",
+FontFace=Font.new(aa.Font,Enum.FontWeight.Regular),TextSize=12,
+TextXAlignment=Enum.TextXAlignment.Left,ZIndex=1004,
+ThemeTag={TextColor3="Text",PlaceholderColor3="Placeholder"},
+},ao)
+ak.Search:GetPropertyChangedSignal"Text":Connect(function()
+if al.Visible then ak:Render()end
+end)
+ak.ActiveFilter=button(am,"Active",UDim2.fromOffset(79,28),UDim2.fromOffset(14,112),function()
+ak.ShowAll=false
+ak:Render()
+end,"Primary")
+ak.AllFilter=button(am,"All",UDim2.fromOffset(62,28),UDim2.fromOffset(99,112),function()
+ak.ShowAll=true
+ak:Render()
+end)
+ak.List=new("ScrollingFrame",{
+Size=UDim2.new(1,-28,1,-202),Position=UDim2.fromOffset(14,151),
+BackgroundTransparency=1,ScrollBarThickness=3,
+CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,
+ZIndex=1002,ThemeTag={ScrollBarImageColor3="Outline"},
+},am)
+new("Frame",{
+Size=UDim2.new(1,-28,0,1),Position=UDim2.new(0,14,1,-47),
+BackgroundTransparency=0.65,ZIndex=1003,ThemeTag={BackgroundColor3="Outline"},
+},am)
+button(am,"Disable all",UDim2.fromOffset(100,30),UDim2.new(1,-114,1,-39),function()
+ai.Activity:DisableAll()
+end)
+label(am,"Select a switch to turn it off",UDim2.new(1,-128,0,30),UDim2.new(0,17,1,-39),11,Enum.FontWeight.Regular,"Placeholder")
+ak.Unsubscribe=ai.Activity:Subscribe(function()
+if not al.Visible or ak.Pending then return end
+ak.Pending=true
 task.defer(function()
-ai.Pending=false
-if ai.Overlay and ai.Overlay.Visible then ai:Render()end
+ak.Pending=false
+if ak.Overlay and ak.Overlay.Visible then ak:Render()end
 end)
 end)
-return ai
+return ak
 end
 
-function aa.Render(af)
-af.List:ClearAllChildren()
-local ai=af.Window.Activity:List(af.ShowAll)
-af.Title.Text="Active functions · "..#af.Window.Activity:List()
-make("UIListLayout",{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},af.List)
-if#ai==0 then
-label(af.List,"No functions are enabled.",UDim2.new(1,-8,0,40),UDim2.fromOffset(4,0),nil,Color3.fromRGB(151,162,179))
-end
-for ak,al in ipairs(ai)do
-local am=make("Frame",{
-Size=UDim2.new(1,-5,0,52),BackgroundColor3=Color3.fromRGB(34,40,51),
-BorderSizePixel=0,LayoutOrder=ak,
-},af.List)
-round(am,10)
-label(am,al.Title,UDim2.new(1,-132,0,22),UDim2.fromOffset(10,5),Enum.Font.GothamMedium)
-local an=label(am,al.Path,UDim2.new(1,-132,0,19),UDim2.fromOffset(10,27),nil,Color3.fromRGB(151,162,179))
-an.TextSize=11
-button(am,"Go",UDim2.fromOffset(38,28),UDim2.new(1,-112,0.5,-14),function()
-af:Hide()
-af.Window:Open()
-if al.Tab then
+function af.Render(ai)
+local ak=ai.Window.Activity:List(ai.ShowAll)
+local al=string.lower(ai.Search.Text or"")
+ai.Count.Text=tostring(#ai.Window.Activity:List()).." running"
+ai.ActiveFilter.BackgroundTransparency=ai.ShowAll and 0.5 or 0
+ai.AllFilter.BackgroundTransparency=ai.ShowAll and 0 or 0.5
+ai.List:ClearAllChildren()
+new("UIListLayout",{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},ai.List)
+local am=0
+for an,ao in ipairs(ak)do
+local ap=string.lower(tostring(ao.Title).." "..tostring(ao.Path))
+if al==""or string.find(ap,al,1,true)then
+am+=1
+local aq=new("Frame",{
+Size=UDim2.new(1,-5,0,53),LayoutOrder=am,ZIndex=1003,
+ThemeTag={BackgroundColor3="ElementBackground"},
+},ai.List)
+round(aq,9)
+new("UIStroke",{Thickness=1,Transparency=0.86,ThemeTag={Color="Outline"}},aq)
+label(aq,tostring(ao.Title),UDim2.new(1,-129,0,20),UDim2.fromOffset(11,6),12,Enum.FontWeight.SemiBold)
+label(aq,tostring(ao.Path),UDim2.new(1,-129,0,16),UDim2.fromOffset(11,28),10,Enum.FontWeight.Regular,"Placeholder")
+button(aq,"Go",UDim2.fromOffset(38,27),UDim2.new(1,-102,0.5,-14),function()
+ai:Hide()
+ai.Window:Open()
+if ao.Tab then
 pcall(function()
-if al.Tab.Select then al.Tab:Select()end
-if al.Tab.ScrollToTheElement then al.Tab:ScrollToTheElement(al.Index)end
+if ao.Tab.Select then ao.Tab:Select()end
+if ao.Tab.ScrollToTheElement then ao.Tab:ScrollToTheElement(ao.Index)end
 end)
 end
 end)
-button(am,al.Enabled and"Off"or"On",UDim2.fromOffset(43,28),UDim2.new(1,-53,0.5,-14),function()
-al.Object:Set(not al.Enabled)
-end,al.Enabled and Color3.fromRGB(103,49,55)or Color3.fromRGB(38,94,76))
+local ar=button(aq,"",UDim2.fromOffset(45,24),UDim2.new(1,-55,0.5,-12),function()
+ao.Object:Set(not ao.Enabled)
+end,ao.Enabled and"Primary"or"Outline")
+round(ar,12)
+local as=new("Frame",{
+Size=UDim2.fromOffset(18,18),Position=ao.Enabled and UDim2.fromOffset(24,3)or UDim2.fromOffset(3,3),
+BackgroundColor3=Color3.new(1,1,1),ZIndex=1005,
+},ar)
+round(as,9)
+end
+end
+if am==0 then
+local an=al~=""and"No functions match your search."or(ai.ShowAll and"No functions found."or"No functions are enabled.")
+label(ai.List,an,UDim2.new(1,-10,0,42),UDim2.fromOffset(6,0),12,Enum.FontWeight.Regular,"Placeholder")
 end
 end
 
-function aa.Show(af)
-af:Render()
-af.Overlay.Visible=true
+function af.Show(ai)
+ai.Overlay.Visible=true
+ai:Render()
 end
-function aa.Hide(af)af.Overlay.Visible=false end
-function aa.Destroy(af)
-if af.Unsubscribe then af.Unsubscribe()end
-af.Overlay:Destroy()
-af.Overlay=nil
+function af.Hide(ai)ai.Overlay.Visible=false end
+function af.Destroy(ai)
+if ai.Unsubscribe then ai.Unsubscribe()end
+ai.Overlay:Destroy()
+ai.Overlay=nil
 end
-return aa end function a.an():typeof(__modImpl())local aa=a.cache.an if not aa then aa={c=__modImpl()}a.cache.an=aa end return aa.c end end do local function __modImpl()
+return af end function a.an():typeof(__modImpl())local aa=a.cache.an if not aa then aa={c=__modImpl()}a.cache.an=aa end return aa.c end end do local function __modImpl()
 
-local aa={}
+local aa=a.k()
+local af={}
 
-function aa.new(af,ai,ak)
-local al=af:Tab{Title=ak.Title or"Control Center",Icon="sliders-horizontal"}
-local am=af.Profiles
-local function add(an,ao)
-ao.TrackActive=false
-ao.TrackProfile=false
-return al[an](al,ao)
+function af.new(ai,ak,al)
+local am=ai:Tab{Title=al.Title or"Control Center",Icon="sliders-horizontal"}
+local an=ai.Profiles
+local function add(ao,ap)
+ap.TrackActive=false
+ap.TrackProfile=false
+return am[ao](am,ap)
 end
-local function notify(an,ao)
-ai:Notify{Title=an,Content=tostring(ao),Duration=3}
+local function notify(ao,ap)
+ak:Notify{Title=ao,Content=tostring(ap),Duration=3}
 end
-local function result(an,ao,ap)
-notify(ao and an or"Action failed",ap)
+local function result(ao,ap,aq)
+notify(ap and ao or"Action failed",aq)
 end
 
 add("Section",{Title="Activity"})
 add("Button",{
 Title="Active functions",Desc="View enabled toggles, locate them or turn them off.",
-Icon="activity",Callback=function()af:ShowActive()end,
+Icon="activity",Callback=function()ai:ShowActive()end,
 })
 add("Button",{
 Title="Disable all functions",Icon="power",
-Callback=function()af.Activity:DisableAll()end,
+Callback=function()ai.Activity:DisableAll()end,
 })
-if ak.Topbar~=false then
-af:CreateTopbarButton("Activity","activity",function()af:ShowActive()end,95,true,nil)
+if al.Topbar~=false then
+local ao=ai:CreateTopbarButton("Activity","activity",function()ai:ShowActive()end,95,true,nil)
+local ap=aa.New("TextLabel",{
+Parent=ao,Size=UDim2.fromOffset(18,18),
+AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(1,-1,0,1),
+TextSize=10,FontFace=Font.new(aa.Font,Enum.FontWeight.Bold),
+ZIndex=10002,ThemeTag={BackgroundColor3="Primary",TextColor3="Text"},
+})
+aa.New("UICorner",{Parent=ap,CornerRadius=UDim.new(1,0)})
+local function refreshBadge()
+local aq=#ai.Activity:List()
+ap.Visible=aq>0
+ap.Text=aq>99 and"99+"or tostring(aq)
+end
+local aq=ai.Activity:Subscribe(refreshBadge)
+ao.Destroying:Connect(aq)
+refreshBadge()
 end
 
 add("Section",{Title="Setting profiles"})
-local an="Default"
+local ao="Default"
 add("Input",{
-Title="Profile name",Value=an,Placeholder="Profile name",
-Callback=function(ao)an=ao end,
+Title="Profile name",Value=ao,Placeholder="Profile name",
+Callback=function(ap)ao=ap end,
 })
-local ao=am:Names()
-local ap=ao[1]
-local aq=add("Dropdown",{
-Title="Saved profiles",Values=ao,Value=ap,AllowNone=true,
-Callback=function(aq)ap=aq end,
+local ap=an:Names()
+local aq=ap[1]
+local ar=add("Dropdown",{
+Title="Saved profiles",Values=ap,Value=aq,AllowNone=true,
+Callback=function(ar)aq=ar end,
 })
-local function refresh(ar)
-local as=am:Names()
-ap=ar and table.find(as,ar)and ar or as[1]
-aq:Refresh(as)
-aq:Select(ap)
+local function refresh(as)
+local at=an:Names()
+aq=as and table.find(at,as)and as or at[1]
+ar:Refresh(at)
+ar:Select(aq)
 end
 add("Button",{
 Title="Save profile",Icon="save",
 Callback=function()
-local ar,as=am:Save(an)
-if ar then refresh(an)end
-result("Profile saved",ar,as)
+local as,at=an:Save(ao)
+if as then refresh(ao)end
+result("Profile saved",as,at)
 end,
 })
-local ar=false
-local as,at,au
+local as=false
+local at,au,av
 local function syncAppearance()
-ar=true
-if at then at:Set(af.Transparent,false)end
-if as then as:Set(math.floor(ai.TransparencyValue*100+0.5))end
-if au and ai.Theme then au:Select(ai.Theme.Name)end
-ar=false
+as=true
+if au then au:Set(ai.Transparent,false)end
+if at then at:Set(math.floor(ak.TransparencyValue*100+0.5))end
+if av and ak.Theme then av:Select(ak.Theme.Name)end
+as=false
 end
 add("Button",{
 Title="Load selected profile",Icon="folder-open",
 Callback=function()
-local av,aw=am:Load(ap)
-if av then syncAppearance()end
-result("Profile loaded",av,aw)
+local aw,ax=an:Load(aq)
+if aw then syncAppearance()end
+result("Profile loaded",aw,ax)
 end,
 })
 add("Button",{
 Title="Delete selected profile",Icon="trash-2",
 Callback=function()
-local av,aw=am:Delete(ap)
-if av then refresh()end
-result("Profile deleted",av,aw)
+local aw,ax=an:Delete(aq)
+if aw then refresh()end
+result("Profile deleted",aw,ax)
 end,
 })
 
 add("Section",{Title="Appearance"})
-local av={}
-for aw in pairs(ai:GetThemes())do table.insert(av,aw)end
-table.sort(av)
-au=add("Dropdown",{
-Title="Theme",Values=av,Value=ai.Theme.Name,
-Callback=function(aw)if not ar then ai:SetTheme(aw)end end,
+local aw={}
+for ax in pairs(ak:GetThemes())do table.insert(aw,ax)end
+table.sort(aw)
+av=add("Dropdown",{
+Title="Theme",Values=aw,Value=ak.Theme.Name,
+Callback=function(ax)if not as then ak:SetTheme(ax)end end,
 })
-at=add("Toggle",{
-Title="Transparent window",Value=af.Transparent,
-Callback=function(aw)if not ar then af:ToggleTransparency(aw)end end,
+au=add("Toggle",{
+Title="Transparent window",Value=ai.Transparent,
+Callback=function(ax)if not as then ai:ToggleTransparency(ax)end end,
 })
-as=add("Slider",{
+at=add("Slider",{
 Title="Window opacity effect",Desc="Higher values reveal more of the game behind the window.",
-Value={Min=0,Max=90,Default=math.floor(ai.TransparencyValue*100+0.5)},
-Callback=function(aw)
-if not ar then
-af:SetBackgroundTransparency(tonumber(aw)/100)
-ar=true
-at:Set(af.Transparent,false)
-ar=false
+Value={Min=0,Max=90,Default=math.floor(ak.TransparencyValue*100+0.5)},
+Callback=function(ax)
+if not as then
+ai:SetBackgroundTransparency(tonumber(ax)/100)
+as=true
+au:Set(ai.Transparent,false)
+as=false
 end
 end,
 })
 
-local aw=ak.Discord or{}
+local ax=al.Discord or{}
 add("Section",{Title="Community",Icon="message-circle"})
-local ax=add("DiscordBox",{
-Name=aw.Name,
-Description=aw.Description,
-Invite=aw.Invite or"",
-Icon=aw.Icon or af.Icon,
-Banner=aw.Banner,
-Accent=aw.Accent,
-Game=aw.Game,
-Tag=aw.Tag,
-Online=aw.Online,
-Members=aw.Members,
-Founded=aw.Founded,
-FetchStats=aw.FetchStats,
+local ay=add("DiscordBox",{
+Name=ax.Name,
+Description=ax.Description,
+Invite=ax.Invite or"",
+Icon=ax.Icon or ai.Icon,
+Banner=ax.Banner,
+Accent=ax.Accent,
+Game=ax.Game,
+Tag=ax.Tag,
+Online=ax.Online,
+Members=ax.Members,
+Founded=ax.Founded,
+FetchStats=ax.FetchStats,
 })
-if ak.EditDiscordInvite then
+if al.EditDiscordInvite then
 add("Input",{
-Title="Discord invite URL",Value=aw.Invite or"",Placeholder="https://discord.gg/...",
-Callback=function(ay)ax:SetInvite(ay)end,
+Title="Discord invite URL",Value=ax.Invite or"",Placeholder="https://discord.gg/...",
+Callback=function(az)ay:SetInvite(az)end,
 })
 end
-return al
+return am
 end
 
-return aa end function a.ao():typeof(__modImpl())local aa=a.cache.ao if not aa then aa={c=__modImpl()}a.cache.ao=aa end return aa.c end end do local function __modImpl()
+return af end function a.ao():typeof(__modImpl())local aa=a.cache.ao if not aa then aa={c=__modImpl()}a.cache.ao=aa end return aa.c end end do local function __modImpl()
 
 return{
 Tab="table-of-contents",

@@ -62,6 +62,6 @@ Window:CreateControlCenter({
         Tag = "Roblox Script",
         FetchStats = true,
     },
-    EditDiscordInvite = true,
+    EditDiscordInvite = false,
     Topbar = true,
 })

@@ -26,7 +26,7 @@ Window:CreateControlCenter({
 })
 ```
 
-The center provides an active-functions panel, a Show all filter, individual on/off controls, Disable all, navigation to the originating tab, named profiles, theme and transparency settings, and a Discord invite card. The topbar activity button opens the panel directly. No polling loop is used.
+The center provides a compact active-functions panel with search, Active/All filters, individual switches, Disable all, and navigation to the originating tab. It also includes named profiles, theme and transparency settings, and a Discord invite card. The topbar activity button opens the panel directly. No polling loop is used.
 
 ## Discord card
 
