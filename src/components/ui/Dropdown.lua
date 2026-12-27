@@ -139,6 +139,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 
 	local SearchLabel
 	local selectedImage
+	local menuBuilt, menuDirty = false, true
 	local defaultTitleSize
 	local resolvingImages, resolvedValues, silentImageRefresh = false, nil, false
 	local renderedImages = {}
@@ -287,10 +288,18 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 		end
 	end
 
-	function DropdownModule:Refresh(Values)
+	function DropdownModule:Refresh(Values, forceBuild)
 		if Config.Window.Destroyed then
 			return
 		end
+		-- Keep closed dropdowns lightweight. Large catalogues are rendered on demand.
+		if not forceBuild and not Dropdown.UIElements.MenuCanvas.Visible then
+			Dropdown.Values = Values
+			menuDirty = true
+			Callback()
+			return
+		end
+		menuBuilt, menuDirty = true, false
 
 		for _, Elementt in next, Dropdown.UIElements.Menu.Frame.ScrollingFrame:GetChildren() do
 			if not Elementt:IsA("UIListLayout") then
@@ -581,8 +590,6 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 					end)
 				end
 
-				RecalculateCanvasSize()
-				RecalculateListSize()
 			else
 				require("../../elements/Divider"):New({ Parent = Dropdown.UIElements.Menu.Frame.ScrollingFrame })
 			end
@@ -606,6 +613,8 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 		Callback()
 
 		Dropdown.Values = Values
+		RecalculateCanvasSize()
+		RecalculateListSize()
 	end
 
 	DropdownModule:Refresh(Dropdown.Values)
@@ -628,6 +637,11 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 
 	function DropdownModule:Open()
 		if not Dropdown.Locked then
+			if not menuBuilt or menuDirty then
+				silentImageRefresh = true
+				DropdownModule:Refresh(Dropdown.Values, true)
+				silentImageRefresh = false
+			end
 			if Dropdown.RefreshImagesOnOpen and not resolvingImages then
 				for _, item in ipairs(Dropdown.Values) do
 					if type(item) == "string" and item:match("^[ZXCVRT]$") then Dropdown.Images[item] = nil end
@@ -638,7 +652,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 			for _, item in ipairs(Dropdown.Values) do
 				if type(item) == "string" and renderedImages[item] ~= Dropdown.Images[item] then
 					silentImageRefresh = true
-					DropdownModule:Refresh(Dropdown.Values)
+					DropdownModule:Refresh(Dropdown.Values, true)
 					silentImageRefresh = false
 					break
 				end
@@ -666,7 +680,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 						resolvedValues = values
 						if changed then
 							silentImageRefresh = true
-							DropdownModule:Refresh(values)
+						DropdownModule:Refresh(values, true)
 							silentImageRefresh = false
 						end
 					end

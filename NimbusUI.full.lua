@@ -26764,7 +26764,7 @@ New=a.r().New
 return[[
 {
   "name": "nimbus-ui",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "main": "./NimbusUI.lua",
   "repository": "https://github.com/n0namevnnek-web/NimbusUI",
   "author": "Footagesus",
@@ -33020,74 +33020,75 @@ end
 
 local at
 local au
-local av
-local aw,ax,ay=false,false
-local az={}
-local function imageOf(aA)
-if type(aA)~="table"then return ap.Images[aA]end
-local aB=aA.Image or aA.ImageId or aA.Icon or aA.GameImage
-if type(aB)=="number"then aB="rbxassetid://"..aB end
-return type(aB)=="string"and aB or nil
+local av,aw=false,true
+local ax
+local ay,az,aA=false,false
+local aB={}
+local function imageOf(b)
+if type(b)~="table"then return ap.Images[b]end
+local d=b.Image or b.ImageId or b.Icon or b.GameImage
+if type(d)=="number"then d="rbxassetid://"..d end
+return type(d)=="string"and d or nil
 end
 
-function as.Display(aA)
-local aB=ap.Values
-local b=""
+function as.Display(b)
+local d=ap.Values
+local f=""
 
 if ap.Multi then
-local d={}
+local g={}
 if typeof(ap.Value)=="table"then
-for f,g in ipairs(ap.Value)do
-local h=typeof(g)=="table"and g.Title or g
-d[h]=true
+for h,i in ipairs(ap.Value)do
+local l=typeof(i)=="table"and i.Title or i
+g[l]=true
 end
 end
 
-for f,g in ipairs(aB)do
-local h=typeof(g)=="table"and g.Title or g
-if d[h]then
-b=b..h..", "
+for h,i in ipairs(d)do
+local l=typeof(i)=="table"and i.Title or i
+if g[l]then
+f=f..l..", "
 end
 end
 
-if#b>0 then
-b=b:sub(1,#b-2)
+if#f>0 then
+f=f:sub(1,#f-2)
 end
 else
-b=typeof(ap.Value)=="table"and(ap.Value.Title or ap.Value[1])
+f=typeof(ap.Value)=="table"and(ap.Value.Title or ap.Value[1])
 or ap.Value
 or""
 end
 
 if ap.UIElements.Dropdown then
-local d=ap.UIElements.Dropdown.Frame.Frame
-local f=d.TextLabel
-av=av or f.Size
-local g=ap.Value
-if ap.Multi and type(g)=="table"then g=g[1]end
-if type(g)~="table"then
-for h,i in ipairs(aB)do
-if type(i)=="table"and(i.Title or i[1])==g then g=i;break end
+local g=ap.UIElements.Dropdown.Frame.Frame
+local h=g.TextLabel
+ax=ax or h.Size
+local i=ap.Value
+if ap.Multi and type(i)=="table"then i=i[1]end
+if type(i)~="table"then
+for l,m in ipairs(d)do
+if type(m)=="table"and(m.Title or m[1])==i then i=m;break end
 end
 end
-local h=imageOf(g)
+local l=imageOf(i)
 if au then au:Destroy();au=nil end
-if h and(h:match"^rbxassetid://"or h:match"^rbxthumb://")then
+if l and(l:match"^rbxassetid://"or l:match"^rbxthumb://")then
 au=al("ImageLabel",{
-Parent=d,Name="SelectedItemImage",Image=h,BackgroundTransparency=1,
+Parent=g,Name="SelectedItemImage",Image=l,BackgroundTransparency=1,
 Size=UDim2.fromOffset(18,18),LayoutOrder=-1,ScaleType=Enum.ScaleType.Crop,
 },{al("UICorner",{CornerRadius=UDim.new(0,4)})})
 end
-f.Size=UDim2.new(av.X.Scale,av.X.Offset-(au and 26 or 0),
-av.Y.Scale,av.Y.Offset)
-f.TextTruncate=Enum.TextTruncate.AtEnd
-f.Text=(b==""and"--"or b)
+h.Size=UDim2.new(ax.X.Scale,ax.X.Offset-(au and 26 or 0),
+ax.Y.Scale,ax.Y.Offset)
+h.TextTruncate=Enum.TextTruncate.AtEnd
+h.Text=(f==""and"--"or f)
 end
 end
 
-local function Callback(aA)
+local function Callback(b)
 as:Display()
-if ax then return end
+if az then return end
 if ap.Locked then
 return
 end
@@ -33104,95 +33105,103 @@ task.spawn(function()
 if ap.Locked then
 return
 end
-ak.SafeCallback(aA)
+ak.SafeCallback(b)
 end)
 end
 end
 
-function as.LockValues(aA,aB)
-if not aB then
+function as.LockValues(b,d)
+if not d then
 return
 end
 
-for b,d in next,ap.Tabs do
-if d and d.UIElements and d.UIElements.TabItem then
-local f=d.Name
-local g=false
+for f,g in next,ap.Tabs do
+if g and g.UIElements and g.UIElements.TabItem then
+local h=g.Name
+local i=false
 
-for h,i in next,aB do
-if f==i then
-g=true
+for l,m in next,d do
+if h==m then
+i=true
 break
 end
 end
 
-if g then
-am(d.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+if i then
+am(g.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
-am(d.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.6}):Play()
-if d.UIElements.TabIcon then
-am(d.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.6}):Play()
+am(g.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.6}):Play()
+if g.UIElements.TabIcon then
+am(g.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.6}):Play()
 end
 
-d.UIElements.TabItem.Active=false
-d.Locked=true
+g.UIElements.TabItem.Active=false
+g.Locked=true
 else
-if d.Selected then
-am(d.UIElements.TabItem,0.1,{ImageTransparency=an}):Play()
+if g.Selected then
+am(g.UIElements.TabItem,0.1,{ImageTransparency=an}):Play()
 
-am(d.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if d.UIElements.TabIcon then
-am(d.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
+am(g.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
+if g.UIElements.TabIcon then
+am(g.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
 end
 else
-am(d.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+am(g.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
 am(
-d.UIElements.TabItem.Frame.Title.TextLabel,
+g.UIElements.TabItem.Frame.Title.TextLabel,
 0.1,
 {TextTransparency=ar=="Dropdown"and 0.4 or 0.05}
 ):Play()
-if d.UIElements.TabIcon then
+if g.UIElements.TabIcon then
 am(
-d.UIElements.TabIcon.ImageLabel,
+g.UIElements.TabIcon.ImageLabel,
 0.1,
 {ImageTransparency=ar=="Dropdown"and 0.2 or 0}
 ):Play()
 end
 end
 
-d.UIElements.TabItem.Active=true
-d.Locked=false
+g.UIElements.TabItem.Active=true
+g.Locked=false
 end
 end
 end
 end
 
-function as.Refresh(aA,aB)
+function as.Refresh(b,d,f)
 if ao.Window.Destroyed then
 return
 end
 
-for b,d in next,ap.UIElements.Menu.Frame.ScrollingFrame:GetChildren()do
-if not d:IsA"UIListLayout"then
-d:Destroy()
+if not f and not ap.UIElements.MenuCanvas.Visible then
+ap.Values=d
+aw=true
+Callback()
+return
+end
+av,aw=true,false
+
+for g,h in next,ap.UIElements.Menu.Frame.ScrollingFrame:GetChildren()do
+if not h:IsA"UIListLayout"then
+h:Destroy()
 end
 end
 
 ap.Tabs={}
-table.clear(az)
-for b,d in ipairs(aB)do
-if type(d)=="string"then az[d]=ap.Images[d]end
+table.clear(aB)
+for g,h in ipairs(d)do
+if type(h)=="string"then aB[h]=ap.Images[h]end
 end
 
 if ap.SearchBarEnabled then
 if not at then
-at=aj("Search...","search",ap.UIElements.Menu,nil,function(b)
-for d,f in next,ap.Tabs do
-if string.find(string.lower(f.Name),string.lower(b),1,true)then
-f.UIElements.TabItem.Visible=true
+at=aj("Search...","search",ap.UIElements.Menu,nil,function(g)
+for h,i in next,ap.Tabs do
+if string.find(string.lower(i.Name),string.lower(g),1,true)then
+i.UIElements.TabItem.Visible=true
 else
-f.UIElements.TabItem.Visible=false
+i.UIElements.TabItem.Visible=false
 end
 RecalculateListSize()
 RecalculateCanvasSize()
@@ -33204,40 +33213,40 @@ at.Name="SearchBar"
 end
 end
 
-for b,d in next,aB do
-if d.Type~="Divider"then
-local f={
-Name=typeof(d)=="table"and d.Title or d,
-Desc=typeof(d)=="table"and d.Desc or nil,
-Icon=typeof(d)=="table"and(d.Icon or d.Image or d.ImageId or d.GameImage)or ap.Images[d],
-IconSize=typeof(d)=="table"and d.IconSize or nil,
-Original=d,
+for g,h in next,d do
+if h.Type~="Divider"then
+local i={
+Name=typeof(h)=="table"and h.Title or h,
+Desc=typeof(h)=="table"and h.Desc or nil,
+Icon=typeof(h)=="table"and(h.Icon or h.Image or h.ImageId or h.GameImage)or ap.Images[h],
+IconSize=typeof(h)=="table"and h.IconSize or nil,
+Original=h,
 Selected=false,
-Locked=typeof(d)=="table"and d.Locked or false,
+Locked=typeof(h)=="table"and h.Locked or false,
 UIElements={},
 }
-local g
-if f.Icon then
-if type(f.Icon)=="number"then f.Icon="rbxassetid://"..f.Icon end
-g=ak.Image(f.Icon,f.Icon,0,ao.Window.Folder,"Dropdown",false)
-g.Size=
-UDim2.new(0,f.IconSize or aq.TabIcon,0,f.IconSize or aq.TabIcon)
-g.ImageLabel.ImageTransparency=0
-f.UIElements.TabIcon=g
+local l
+if i.Icon then
+if type(i.Icon)=="number"then i.Icon="rbxassetid://"..i.Icon end
+l=ak.Image(i.Icon,i.Icon,0,ao.Window.Folder,"Dropdown",false)
+l.Size=
+UDim2.new(0,i.IconSize or aq.TabIcon,0,i.IconSize or aq.TabIcon)
+l.ImageLabel.ImageTransparency=0
+i.UIElements.TabIcon=l
 end
-f.UIElements.TabItem=ak.NewRoundFrame(
+i.UIElements.TabItem=ak.NewRoundFrame(
 aq.MenuCorner-aq.MenuPadding,
 "Squircle",
 {
 Size=UDim2.new(1,0,0,36),
-AutomaticSize=f.Desc and"Y",
+AutomaticSize=i.Desc and"Y",
 ImageTransparency=1,
 Parent=ap.UIElements.Menu.Frame.ScrollingFrame,
 
 ThemeTag={
 ImageColor3="DropdownTabBackground",
 },
-Active=not f.Locked,
+Active=not i.Locked,
 },
 {
 ak.NewRoundFrame(aq.MenuCorner-aq.MenuPadding,"Glass-1.4",{
@@ -33280,15 +33289,15 @@ PaddingBottom=UDim.new(0,aq.TabPadding),
 al("UICorner",{
 CornerRadius=UDim.new(0,aq.MenuCorner-aq.MenuPadding),
 }),
-g,
+l,
 al("Frame",{
-Size=UDim2.new(1,g and-aq.TabPadding-aq.TabIcon or 0,0,0),
+Size=UDim2.new(1,l and-aq.TabPadding-aq.TabIcon or 0,0,0),
 BackgroundTransparency=1,
 AutomaticSize="Y",
 Name="Title",
 },{
 al("TextLabel",{
-Text=f.Name,
+Text=i.Name,
 TextXAlignment="Left",
 FontFace=Font.new(ak.Font,Enum.FontWeight.Medium),
 ThemeTag={
@@ -33303,7 +33312,7 @@ AutomaticSize="Y",
 Size=UDim2.new(1,0,0,0),
 }),
 al("TextLabel",{
-Text=f.Desc or"",
+Text=i.Desc or"",
 TextXAlignment="Left",
 FontFace=Font.new(ak.Font,Enum.FontWeight.Regular),
 ThemeTag={
@@ -33317,7 +33326,7 @@ LayoutOrder=999,
 AutomaticSize="Y",
 TextWrapped=true,
 Size=UDim2.new(1,0,0,0),
-Visible=f.Desc and true or false,
+Visible=i.Desc and true or false,
 Name="Desc",
 }),
 al("UIListLayout",{
@@ -33330,21 +33339,21 @@ FillDirection="Vertical",
 true
 )
 
-if f.Locked then
-f.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0.6
-if f.UIElements.TabIcon then
-f.UIElements.TabIcon.ImageLabel.ImageTransparency=0.6
+if i.Locked then
+i.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0.6
+if i.UIElements.TabIcon then
+i.UIElements.TabIcon.ImageLabel.ImageTransparency=0.6
 end
 end
 
 if ap.Multi and typeof(ap.Value)=="string"then
-for h,i in next,ap.Values do
-if typeof(i)=="table"then
-if i.Title==ap.Value then
-ap.Value={i}
+for m,p in next,ap.Values do
+if typeof(p)=="table"then
+if p.Title==ap.Value then
+ap.Value={p}
 end
 else
-if i==ap.Value then
+if p==ap.Value then
 ap.Value={ap.Value}
 end
 end
@@ -33352,118 +33361,116 @@ end
 end
 
 if ap.Multi then
-local h=false
+local m=false
 if typeof(ap.Value)=="table"then
-for i,l in ipairs(ap.Value)do
-local m=typeof(l)=="table"and l.Title or l
-if m==f.Name then
-h=true
+for p,r in ipairs(ap.Value)do
+local u=typeof(r)=="table"and r.Title or r
+if u==i.Name then
+m=true
 break
 end
 end
 end
-f.Selected=h
+i.Selected=m
 else
-local h=typeof(ap.Value)=="table"and ap.Value.Title or ap.Value
-f.Selected=h==f.Name
+local m=typeof(ap.Value)=="table"and ap.Value.Title or ap.Value
+i.Selected=m==i.Name
 end
 
-if f.Selected and not f.Locked then
-f.UIElements.TabItem.ImageTransparency=an
+if i.Selected and not i.Locked then
+i.UIElements.TabItem.ImageTransparency=an
 
-f.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0
-if f.UIElements.TabIcon then
-f.UIElements.TabIcon.ImageLabel.ImageTransparency=0
+i.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0
+if i.UIElements.TabIcon then
+i.UIElements.TabIcon.ImageLabel.ImageTransparency=0
 end
 end
 
-ap.Tabs[b]=f
+ap.Tabs[g]=i
 
 as:Display()
 
 if ar=="Dropdown"then
-ak.AddSignal(f.UIElements.TabItem.MouseButton1Click,function()
-if ap.Locked or f.Locked then
+ak.AddSignal(i.UIElements.TabItem.MouseButton1Click,function()
+if ap.Locked or i.Locked then
 return
 end
 
 if ap.Multi then
-if not f.Selected then
-f.Selected=true
+if not i.Selected then
+i.Selected=true
 am(
-f.UIElements.TabItem,
+i.UIElements.TabItem,
 0.1,
 {ImageTransparency=an}
 ):Play()
 
-am(f.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if f.UIElements.TabIcon then
-am(f.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
+am(i.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
+if i.UIElements.TabIcon then
+am(i.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
 end
-table.insert(ap.Value,f.Original)
+table.insert(ap.Value,i.Original)
 else
 if not ap.AllowNone and#ap.Value==1 then
 return
 end
-f.Selected=false
-am(f.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+i.Selected=false
+am(i.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
-am(f.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.4}):Play()
-if f.UIElements.TabIcon then
-am(f.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
+am(i.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.4}):Play()
+if i.UIElements.TabIcon then
+am(i.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
 end
 
-for h,i in next,ap.Value do
-if typeof(i)=="table"and(i.Title==f.Name)or(i==f.Name)then
-table.remove(ap.Value,h)
+for m,p in next,ap.Value do
+if typeof(p)=="table"and(p.Title==i.Name)or(p==i.Name)then
+table.remove(ap.Value,m)
 break
 end
 end
 end
 else
-for h,i in next,ap.Tabs do
-am(i.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+for m,p in next,ap.Tabs do
+am(p.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
 am(
-i.UIElements.TabItem.Frame.Title.TextLabel,
+p.UIElements.TabItem.Frame.Title.TextLabel,
 0.1,
 {TextTransparency=0.4}
 ):Play()
-if i.UIElements.TabIcon then
-am(i.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
+if p.UIElements.TabIcon then
+am(p.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
 end
-i.Selected=false
+p.Selected=false
 end
-f.Selected=true
-am(f.UIElements.TabItem,0.1,{ImageTransparency=an}):Play()
+i.Selected=true
+am(i.UIElements.TabItem,0.1,{ImageTransparency=an}):Play()
 
-am(f.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if f.UIElements.TabIcon then
-am(f.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
+am(i.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
+if i.UIElements.TabIcon then
+am(i.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
 end
-ap.Value=f.Original
+ap.Value=i.Original
 end
 Callback()
 end)
 elseif ar=="Menu"then
-if not f.Locked then
-ak.AddSignal(f.UIElements.TabItem.MouseEnter,function()
-am(f.UIElements.TabItem,0.08,{ImageTransparency=an}):Play()
+if not i.Locked then
+ak.AddSignal(i.UIElements.TabItem.MouseEnter,function()
+am(i.UIElements.TabItem,0.08,{ImageTransparency=an}):Play()
 end)
-ak.AddSignal(f.UIElements.TabItem.InputEnded,function()
-am(f.UIElements.TabItem,0.08,{ImageTransparency=1}):Play()
+ak.AddSignal(i.UIElements.TabItem.InputEnded,function()
+am(i.UIElements.TabItem,0.08,{ImageTransparency=1}):Play()
 end)
 end
-ak.AddSignal(f.UIElements.TabItem.MouseButton1Click,function()
-if ap.Locked or f.Locked then
+ak.AddSignal(i.UIElements.TabItem.MouseButton1Click,function()
+if ap.Locked or i.Locked then
 return
 end
-Callback(d.Callback or function()end)
+Callback(h.Callback or function()end)
 end)
 end
 
-RecalculateCanvasSize()
-RecalculateListSize()
 else a.Y()
 :New{Parent=ap.UIElements.Menu.Frame.ScrollingFrame}
 end
@@ -33486,14 +33493,16 @@ ap.UIElements.MenuCanvas.Size.Y.Offset
 )
 Callback()
 
-ap.Values=aB
+ap.Values=d
+RecalculateCanvasSize()
+RecalculateListSize()
 end
 
 as:Refresh(ap.Values)
 
-function as.Select(aA,aB)
-if aB then
-ap.Value=aB
+function as.Select(b,d)
+if d then
+ap.Value=d
 else
 if ap.Multi then
 ap.Value={}
@@ -33507,48 +33516,53 @@ end
 RecalculateListSize()
 RecalculateCanvasSize()
 
-function as.Open(aA)
+function as.Open(b)
 if not ap.Locked then
-if ap.RefreshImagesOnOpen and not aw then
-for aB,b in ipairs(ap.Values)do
-if type(b)=="string"and b:match"^[ZXCVRT]$"then ap.Images[b]=nil end
+if not av or aw then
+az=true
+as:Refresh(ap.Values,true)
+az=false
 end
-ay=nil
+if ap.RefreshImagesOnOpen and not ay then
+for d,f in ipairs(ap.Values)do
+if type(f)=="string"and f:match"^[ZXCVRT]$"then ap.Images[f]=nil end
+end
+aA=nil
 end
 
-for aB,b in ipairs(ap.Values)do
-if type(b)=="string"and az[b]~=ap.Images[b]then
-ax=true
-as:Refresh(ap.Values)
-ax=false
+for d,f in ipairs(ap.Values)do
+if type(f)=="string"and aB[f]~=ap.Images[f]then
+az=true
+as:Refresh(ap.Values,true)
+az=false
 break
 end
 end
 
 
-if type(ap.ImageResolver)=="function"and not aw and ay~=ap.Values then
-local aB=ap.Values
-aw=true
+if type(ap.ImageResolver)=="function"and not ay and aA~=ap.Values then
+local d=ap.Values
+ay=true
 task.spawn(function()
-local b,d=false,0
-for f,g in ipairs(aB)do
-if not ap.UIElements.Menu.Parent or ap.Values~=aB then break end
-if type(g)=="string"and not ap.Images[g]then
-local h,i=pcall(ap.ImageResolver,g)
-if h and type(i)=="string"and i:match"^rbxassetid://%d+$"then
-ap.Images[g]=i;b=true
+local f,g=false,0
+for h,i in ipairs(d)do
+if not ap.UIElements.Menu.Parent or ap.Values~=d then break end
+if type(i)=="string"and not ap.Images[i]then
+local l,m=pcall(ap.ImageResolver,i)
+if l and type(m)=="string"and m:match"^rbxassetid://%d+$"then
+ap.Images[i]=m;f=true
 end
 end
-d+=1
-if d%25==0 then task.wait()end
+g+=1
+if g%25==0 then task.wait()end
 end
-aw=false
-if ap.UIElements.Menu.Parent and ap.Values==aB then
-ay=aB
-if b then
-ax=true
-as:Refresh(aB)
-ax=false
+ay=false
+if ap.UIElements.Menu.Parent and ap.Values==d then
+aA=d
+if f then
+az=true
+as:Refresh(d,true)
+az=false
 end
 end
 end)
@@ -33574,7 +33588,7 @@ UpdatePosition()
 end
 end
 
-function as.Close(aA)
+function as.Close(b)
 ap.Opened=false
 
 am(ap.UIElements.Menu,0.25,{
@@ -33604,29 +33618,29 @@ as:Open()
 end
 )
 
-ak.AddSignal(af.InputBegan,function(aA)
+ak.AddSignal(af.InputBegan,function(b)
 if
-aA.UserInputType==Enum.UserInputType.MouseButton1
-or aA.UserInputType==Enum.UserInputType.Touch
+b.UserInputType==Enum.UserInputType.MouseButton1
+or b.UserInputType==Enum.UserInputType.Touch
 then
-local aB=ap.UIElements.MenuCanvas
-local b,d=aB.AbsolutePosition,aB.AbsoluteSize
+local d=ap.UIElements.MenuCanvas
+local f,g=d.AbsolutePosition,d.AbsoluteSize
 
-local f=ap.UIElements.Dropdown or ap.DropdownFrame.UIElements.Main
-local g=f.AbsolutePosition
-local h=f.AbsoluteSize
+local h=ap.UIElements.Dropdown or ap.DropdownFrame.UIElements.Main
+local i=h.AbsolutePosition
+local l=h.AbsoluteSize
 
-local i=ag.X>=g.X
-and ag.X<=g.X+h.X
-and ag.Y>=g.Y
-and ag.Y<=g.Y+h.Y
+local m=ag.X>=i.X
+and ag.X<=i.X+l.X
+and ag.Y>=i.Y
+and ag.Y<=i.Y+l.Y
 
-local l=ag.X>=b.X
-and ag.X<=b.X+d.X
-and ag.Y>=b.Y
-and ag.Y<=b.Y+d.Y
+local p=ag.X>=f.X
+and ag.X<=f.X+g.X
+and ag.Y>=f.Y
+and ag.Y<=f.Y+g.Y
 
-if ao.Window.CanDropdown and ap.Opened and not i and not l then
+if ao.Window.CanDropdown and ap.Opened and not m and not p then
 as:Close()
 end
 end
