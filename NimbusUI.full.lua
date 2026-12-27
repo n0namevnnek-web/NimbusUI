@@ -26764,7 +26764,7 @@ New=a.r().New
 return[[
 {
   "name": "nimbus-ui",
-  "version": "1.2.0",
+  "version": "1.2.2",
   "main": "./NimbusUI.lua",
   "repository": "https://github.com/n0namevnnek-web/NimbusUI",
   "author": "Footagesus",
@@ -37096,11 +37096,16 @@ function af.new(ai)
 local ak=setmetatable({Window=ai,ShowAll=false},af)
 local al=ai.ActiveStyle or{}
 ak.Style=al
-local am=ai.UIElements.Main.Main
+
+
+local am=ai.UIElements.MainBar
 local an=make("Frame",{
-Name="NimbusActivePage",Position=UDim2.fromOffset(ai.SideBarWidth+6,ai.Topbar.Height+6),
-Size=UDim2.new(1,-ai.SideBarWidth-12,1,-ai.Topbar.Height-12),
-BackgroundColor3=al.BackgroundColor or color(22),ZIndex=1000,Visible=false,Active=true,
+Name="NimbusActivePage",Position=UDim2.fromOffset(6,6),
+Size=UDim2.new(1,-12,1,-12),
+BackgroundColor3=al.BackgroundColor or color(22),
+BackgroundTransparency=al.BackgroundTransparency==nil and(al.BackgroundColor and 0.35 or 1)
+or math.clamp(al.BackgroundTransparency,0,1),
+ZIndex=1000,Visible=false,Active=true,
 },am)
 ak.Overlay=an
 ak.Panel=an
@@ -37216,9 +37221,26 @@ if aq:IsA"TextLabel"then aq.TextColor3=ai.Style.TextColor end
 end
 end
 end
-function af.Show(ai)ai.Overlay.Visible=true;ai:Render()end
-function af.Hide(ai)ai.Overlay.Visible=false end
+function af.Show(ai)
+local ak=ai.Window.TabModule
+local al=ak and ak.SelectedTab
+if al and ak.Containers[al]then
+ai.HiddenTab=al
+ak.Containers[al].Visible=false
+end
+ai.Overlay.Visible=true
+ai:Render()
+end
+function af.Hide(ai)
+ai.Overlay.Visible=false
+local ak=ai.Window.TabModule
+if ak and ai.HiddenTab and ak.SelectedTab==ai.HiddenTab and ak.Containers[ai.HiddenTab]then
+ak.Containers[ai.HiddenTab].Visible=true
+end
+ai.HiddenTab=nil
+end
 function af.Destroy(ai)
+ai:Hide()
 if ai.Unsubscribe then ai.Unsubscribe()end
 if ai.ResizeConnection then ai.ResizeConnection:Disconnect()end
 ai.Overlay:Destroy();ai.Overlay=nil
@@ -39621,6 +39643,9 @@ local F=a.am()
 local G=C.Init(aw,av.WindUI,av.WindUI.TooltipGui)
 G:OnChange(function(H)
 aw.CurrentTab=H
+if aw.ActivePanel and aw.ActivePanel.Overlay.Visible then
+aw.ActivePanel:Hide()
+end
 end)
 
 aw.TabModule=G

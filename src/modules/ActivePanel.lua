@@ -32,11 +32,16 @@ function Panel.new(window)
     local self = setmetatable({ Window = window, ShowAll = false }, Panel)
     local style = window.ActiveStyle or {}
     self.Style = style
-    local main = window.UIElements.Main.Main
+    -- Share the normal content area and its window background, including
+    -- the configured image/video and transparency.
+    local main = window.UIElements.MainBar
     local page = make("Frame", {
-        Name = "NimbusActivePage", Position = UDim2.fromOffset(window.SideBarWidth + 6, window.Topbar.Height + 6),
-        Size = UDim2.new(1, -window.SideBarWidth - 12, 1, -window.Topbar.Height - 12),
-        BackgroundColor3 = style.BackgroundColor or color(22), ZIndex = 1000, Visible = false, Active = true,
+        Name = "NimbusActivePage", Position = UDim2.fromOffset(6, 6),
+        Size = UDim2.new(1, -12, 1, -12),
+        BackgroundColor3 = style.BackgroundColor or color(22),
+        BackgroundTransparency = style.BackgroundTransparency == nil and (style.BackgroundColor and 0.35 or 1)
+            or math.clamp(style.BackgroundTransparency, 0, 1),
+        ZIndex = 1000, Visible = false, Active = true,
     }, main)
     self.Overlay = page
     self.Panel = page
@@ -152,9 +157,26 @@ function Panel:Render()
         end
     end
 end
-function Panel:Show() self.Overlay.Visible = true; self:Render() end
-function Panel:Hide() self.Overlay.Visible = false end
+function Panel:Show()
+    local tabs = self.Window.TabModule
+    local index = tabs and tabs.SelectedTab
+    if index and tabs.Containers[index] then
+        self.HiddenTab = index
+        tabs.Containers[index].Visible = false
+    end
+    self.Overlay.Visible = true
+    self:Render()
+end
+function Panel:Hide()
+    self.Overlay.Visible = false
+    local tabs = self.Window.TabModule
+    if tabs and self.HiddenTab and tabs.SelectedTab == self.HiddenTab and tabs.Containers[self.HiddenTab] then
+        tabs.Containers[self.HiddenTab].Visible = true
+    end
+    self.HiddenTab = nil
+end
 function Panel:Destroy()
+    self:Hide()
     if self.Unsubscribe then self.Unsubscribe() end
     if self.ResizeConnection then self.ResizeConnection:Disconnect() end
     self.Overlay:Destroy(); self.Overlay = nil

@@ -1682,6 +1682,9 @@ return function(Config)
 	local TabModule = TabModuleMain.Init(Window, Config.WindUI, Config.WindUI.TooltipGui)
 	TabModule:OnChange(function(t)
 		Window.CurrentTab = t
+		if Window.ActivePanel and Window.ActivePanel.Overlay.Visible then
+			Window.ActivePanel:Hide()
+		end
 	end)
 
 	Window.TabModule = TabModule
