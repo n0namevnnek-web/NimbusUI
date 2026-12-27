@@ -84,10 +84,10 @@ local function decorateControl(control)
 end
 
 local function createControl(native, self, cfg)
-    -- Descriptions on interactive controls are shown on demand.
+    -- Keep control descriptions inline beneath the title.
     if cfg.__Kind ~= "Paragraph" then
-        cfg.Tooltip = cfg.Tooltip or cfg.Description or cfg.Desc
-        cfg.Desc, cfg.Description = nil, nil
+        cfg.Desc = cfg.Desc or cfg.Description or cfg.Tooltip
+        cfg.Tooltip = nil
     end
     local listeners = {}
     local callback = cfg.Callback
