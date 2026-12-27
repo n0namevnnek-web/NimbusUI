@@ -138,6 +138,14 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 	end
 
 	local SearchLabel
+	local selectedImage
+	local defaultTitleSize
+	local function imageOf(item)
+		if type(item) ~= "table" then return nil end
+		local image = item.Image or item.ImageId or item.Icon or item.GameImage
+		if type(image) == "number" then image = "rbxassetid://" .. image end
+		return type(image) == "string" and image or nil
+	end
 
 	function DropdownModule:Display()
 		local Values = Dropdown.Values
@@ -169,7 +177,28 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 		end
 
 		if Dropdown.UIElements.Dropdown then
-			Dropdown.UIElements.Dropdown.Frame.Frame.TextLabel.Text = (Str == "" and "--" or Str)
+			local holder = Dropdown.UIElements.Dropdown.Frame.Frame
+			local title = holder.TextLabel
+			defaultTitleSize = defaultTitleSize or title.Size
+			local item = Dropdown.Value
+			if Dropdown.Multi and type(item) == "table" then item = item[1] end
+			if type(item) ~= "table" then
+				for _, option in ipairs(Values) do
+					if type(option) == "table" and (option.Title or option[1]) == item then item = option; break end
+				end
+			end
+			local image = imageOf(item)
+			if selectedImage then selectedImage:Destroy(); selectedImage = nil end
+			if image and (image:match("^rbxassetid://") or image:match("^rbxthumb://")) then
+				selectedImage = New("ImageLabel", {
+					Parent = holder, Name = "SelectedItemImage", Image = image, BackgroundTransparency = 1,
+					Size = UDim2.fromOffset(18, 18), LayoutOrder = -1, ScaleType = Enum.ScaleType.Crop,
+				}, { New("UICorner", { CornerRadius = UDim.new(0, 4) }) })
+			end
+			title.Size = UDim2.new(defaultTitleSize.X.Scale, defaultTitleSize.X.Offset - (selectedImage and 26 or 0),
+				defaultTitleSize.Y.Scale, defaultTitleSize.Y.Offset)
+			title.TextTruncate = Enum.TextTruncate.AtEnd
+			title.Text = (Str == "" and "--" or Str)
 		end
 	end
 
@@ -292,7 +321,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 				local TabMain = {
 					Name = typeof(Tab) == "table" and Tab.Title or Tab,
 					Desc = typeof(Tab) == "table" and Tab.Desc or nil,
-					Icon = typeof(Tab) == "table" and Tab.Icon or nil,
+					Icon = typeof(Tab) == "table" and (Tab.Icon or Tab.Image or Tab.ImageId or Tab.GameImage) or nil,
 					IconSize = typeof(Tab) == "table" and Tab.IconSize or nil,
 					Original = Tab,
 					Selected = false,
@@ -301,6 +330,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 				}
 				local TabIcon
 				if TabMain.Icon then
+					if type(TabMain.Icon) == "number" then TabMain.Icon = "rbxassetid://" .. TabMain.Icon end
 					TabIcon = Creator.Image(TabMain.Icon, TabMain.Icon, 0, Config.Window.Folder, "Dropdown", true)
 					TabIcon.Size =
 						UDim2.new(0, TabMain.IconSize or Element.TabIcon, 0, TabMain.IconSize or Element.TabIcon)

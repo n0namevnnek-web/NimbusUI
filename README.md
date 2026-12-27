@@ -32,11 +32,17 @@ Window:CreateControlCenter({
 })
 ```
 
-The center provides a compact active-functions panel with search, Active/All filters, individual switches, Disable all, and navigation to the originating tab. It also includes named profiles, theme and transparency settings, and a Discord invite card. The topbar activity button opens the panel directly. No polling loop is used.
+The center provides an active-functions page in the window's content area with search, Active/All filters, grouped switches, Disable all, and navigation to the originating tab. It also includes named profiles, theme and transparency settings, and a Discord invite card. The topbar activity button opens the page directly. No polling loop is used.
+
+Set `ActiveStyle` in `CreateControlCenter`, or call `Window:SetActiveStyle({ BackgroundColor = color, FieldColor = color, RowColor = color, SwitchColor = color, TextColor = color })`.
+
+Controls support conditional visibility and locking. For example, `input:DependsOn(toggle)` shows an input when the toggle is on. Pass a predicate as the second argument and `"Lock"` as the third to lock instead of hide. `OnChanged` returns a connection with `Disconnect`.
+
+Dropdown options can be strings or tables with `Title` and `Icon`, `Image`, `ImageId` or `GameImage`. Asset IDs and Roblox thumbnail URIs appear in the menu and on the selected item. Use `rbxthumb://type=GameIcon&id=UNIVERSE_ID&w=150&h=150` for a game icon.
 
 ## Discord card
 
-The Control Center card has a banner, avatar, server name, online/member counts, creation date, game label, tag and **Copy Invite** button. Counts are approximate and fetched once from Discord asynchronously. If the request fails, configured fallback values are shown when available.
+The compact card has a banner, rounded avatar, server name, online/member counts and an optional **Copy Invite** button. Counts are approximate and fetched once from Discord asynchronously. If the request fails, configured fallback values are shown when available.
 
 ```lua
 Window:CreateControlCenter({
@@ -45,11 +51,14 @@ Window:CreateControlCenter({
         Invite = "https://discord.gg/GXxVru4mP",
         Icon = "rbxassetid://116357861827177",
         -- Banner = "rbxassetid://123456789",
-        -- Accent = Color3.fromRGB(226, 183, 38),
-        Game = "ROBLOX",
-        Tag = "Roblox Script",
+        BannerColor = Color3.fromRGB(55, 55, 55),
+        BackgroundColor = Color3.fromRGB(29, 29, 29),
+        TextColor = Color3.fromRGB(245, 245, 245),
+        MutedColor = Color3.fromRGB(180, 180, 180),
+        ButtonColor = Color3.fromRGB(48, 48, 48),
+        ShowCopyButton = true,
         FetchStats = true,
-        -- Online = 505, Members = 5716, Founded = "Mar 2025",
+        -- Online = 505, Members = 5716,
     },
 })
 ```

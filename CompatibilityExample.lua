@@ -27,6 +27,22 @@ local module = tab:Module({ Title = "Example module", Flag = "DemoModule", Defau
 module:Dropdown({ Title = "Mode", Values = { "A", "B" }, Value = "A", Callback = print })
 local section = tab:AddSection({ Title = "Compatible controls" })
 local toggle = section:AddToggle("DemoToggle", { Title = "Toggle", Default = false, Callback = print })
+local conditional = section:AddInput("ConditionalInput", {
+    Title = "Visible when enabled", Placeholder = "Enter text", Callback = print,
+})
+conditional:DependsOn(toggle)
+local conditionalChoice = section:AddDropdown("ConditionalChoice", {
+    Title = "Conditional choice", Values = { "Fast", "Medium", "Slow" }, Default = "Fast", Callback = print,
+})
+conditionalChoice:DependsOn(toggle)
+local gameImage = "rbxthumb://type=GameIcon&id=" .. tostring(game.GameId) .. "&w=150&h=150"
+section:AddDropdown("Images", {
+    Title = "Image options", Default = "NNVN", Search = true, Callback = print,
+    Values = {
+        { Title = "NNVN", Icon = "rbxassetid://116357861827177" },
+        { Title = "Current game", Image = gameImage },
+    },
+})
 local dropdown = section:AddDropdown("DemoDropdown", {
     Title = "Multiple selection", Values = { "Hand", "Defense", "Skill" },
     Default = { "Hand" }, Multi = true, Search = true, Callback = print,
@@ -47,6 +63,10 @@ section:AddDiscordBox("Community", {
 
 window:CreateControlCenter({
     Title = "Control Center", Topbar = true,
-    Discord = { Name = "NNVN Hub", Invite = "https://discord.gg/GXxVru4mP", Icon = "rbxassetid://116357861827177" },
+    ActiveStyle = { BackgroundColor = Color3.fromRGB(22, 22, 22), RowColor = Color3.fromRGB(33, 33, 33),
+        SwitchColor = Color3.fromRGB(205, 205, 205) },
+    Discord = { Name = "NNVN Hub", Invite = "https://discord.gg/GXxVru4mP", Icon = "rbxassetid://116357861827177",
+        BannerColor = Color3.fromRGB(55, 55, 55), BackgroundColor = Color3.fromRGB(29, 29, 29),
+        TextColor = Color3.fromRGB(245, 245, 245), ButtonColor = Color3.fromRGB(48, 48, 48) },
 })
 tab:Select()

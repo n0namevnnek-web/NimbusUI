@@ -2,6 +2,7 @@ local Creator = require("./Creator")
 local ControlCenter = {}
 
 function ControlCenter.new(window, wind, options)
+    if options.ActiveStyle then window:SetActiveStyle(options.ActiveStyle) end
     local tab = window:Tab({ Title = options.Title or "Control Center", Icon = "sliders-horizontal" })
     local profiles = window.Profiles
     local function add(kind, config)
@@ -31,7 +32,7 @@ function ControlCenter.new(window, wind, options)
             Parent = activityButton, Size = UDim2.fromOffset(18, 18),
             AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -1, 0, 1),
             TextSize = 10, FontFace = Font.new(Creator.Font, Enum.FontWeight.Bold),
-            ZIndex = 10002, ThemeTag = { BackgroundColor3 = "Primary", TextColor3 = "Text" },
+            ZIndex = 10002, BackgroundColor3 = Color3.fromRGB(48, 48, 48), TextColor3 = Color3.fromRGB(245, 245, 245),
         })
         Creator.New("UICorner", { Parent = badge, CornerRadius = UDim.new(1, 0) })
         local function refreshBadge()
@@ -130,6 +131,13 @@ function ControlCenter.new(window, wind, options)
         Icon = discord.Icon or window.Icon,
         Banner = discord.Banner,
         Accent = discord.Accent,
+        BannerColor = discord.BannerColor,
+        BackgroundColor = discord.BackgroundColor,
+        TextColor = discord.TextColor,
+        MutedColor = discord.MutedColor,
+        ButtonColor = discord.ButtonColor,
+        ButtonText = discord.ButtonText,
+        ShowCopyButton = discord.ShowCopyButton,
         Game = discord.Game,
         Tag = discord.Tag,
         Online = discord.Online,

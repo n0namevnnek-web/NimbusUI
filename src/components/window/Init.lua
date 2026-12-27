@@ -1686,8 +1686,16 @@ return function(Config)
 
 	Window.TabModule = TabModule
 
-	function Window:ShowActive()
+	function Window:SetActiveStyle(style)
+		Window.ActiveStyle = style or {}
+		if Window.ActivePanel then
+			Window.ActivePanel:Destroy()
+			Window.ActivePanel = nil
+		end
+	end
+	function Window:ShowActive(style)
 		if Window.Destroyed then return end
+		if style then Window:SetActiveStyle(style) end
 		if not Window.ActivePanel then
 			Window.ActivePanel = require("../../modules/ActivePanel").new(Window)
 		end

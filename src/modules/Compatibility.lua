@@ -1,5 +1,6 @@
 -- Compatibility for common OasisUI and MacLib window and control APIs.
 local Compat = {}
+local flags = {}
 
 local function options(flag, config)
     if type(flag) == "table" then return flag end
@@ -9,8 +10,29 @@ end
 local function decorateControl(control)
     if not control or control.__NimbusCompat then return control end
     control.__NimbusCompat = true
+    control.__Listeners = control.__Listeners or {}
+    function control:OnChanged(callback)
+        local listeners = self.__Listeners
+        local item = { Callback = callback }
+        table.insert(listeners, item)
+        function item:Disconnect() item.Callback = nil end
+        return item
+    end
+    function control:DependsOn(source, predicate, mode)
+        local function apply(value)
+            local enabled = type(predicate) == "function" and predicate(value) or
+                (predicate == nil and value == true or predicate ~= nil and value == predicate)
+            if mode == "Lock" then self:SetLocked(not enabled) else self:SetVisible(enabled) end
+        end
+        apply(source.Get and source:Get() or source.Value)
+        return source:OnChanged(apply)
+    end
     if not control.Get then
-        function control:Get() return self.Value end
+        function control:Get()
+            if self.__type == "Slider" then return self.Value and self.Value.Default end
+            if self.__type == "Colorpicker" then return self.Default end
+            return self.Value
+        end
     end
     if not control.SetDescription then
         function control:SetDescription(value)
@@ -29,8 +51,13 @@ local function decorateControl(control)
     end
     if not control.SetValue then
         function control:SetValue(value)
-            if self.Set then return self:Set(value, true) end
-            if self.Select then return self:Select(value) end
+            if self.__type == "Dropdown" and self.Select then
+                self:Select(value)
+                if self.Callback then task.spawn(self.Callback, value) end
+                return
+            end
+            if self.__type == "Toggle" and self.Set then return self:Set(value, true) end
+            if self.Set then return self:Set(value) end
         end
     end
     if control.__type == "Dropdown" then
@@ -45,6 +72,23 @@ local function decorateControl(control)
         end
     end
     return control
+end
+
+local function createControl(native, self, cfg)
+    local listeners = {}
+    local callback = cfg.Callback
+    cfg.Callback = function(...)
+        if callback then callback(...) end
+        for _, item in ipairs(listeners) do
+            if item.Callback then task.spawn(item.Callback, ...) end
+        end
+    end
+    local control = native(self, cfg)
+    if control then
+        control.__Listeners = listeners
+        if type(cfg.Flag) == "string" then flags[cfg.Flag] = control end
+    end
+    return decorateControl(control)
 end
 
 local function decorateContainer(container)
@@ -73,10 +117,11 @@ local function decorateContainer(container)
         if type(container[method]) == "function" then
             local native = container[method]
             container[method] = function(self, cfg)
-                return decorateControl(native(self, cfg or {}))
+                return createControl(native, self, cfg or {})
             end
             container["Add" .. name] = function(self, flag, config)
                 local cfg = options(flag, config)
+                if type(flag) == "string" then cfg.Flag = cfg.Flag or flag end
                 cfg.Desc = cfg.Desc or cfg.Description or cfg.Content or cfg.Tooltip
                 if name == "Button" and type(config) == "function" then cfg.Callback = config end
                 if cfg.Value == nil then cfg.Value = cfg.Default end
@@ -85,7 +130,7 @@ local function decorateContainer(container)
                     cfg.Step = cfg.Step or (cfg.Rounding and 10 ^ -cfg.Rounding) or 1
                 end
                 cfg.SearchBarEnabled = cfg.SearchBarEnabled or cfg.Search or false
-                return decorateControl(native(self, cfg))
+                return createControl(native, self, cfg)
             end
         end
     end
@@ -156,6 +201,14 @@ function Compat.Window(window, config)
 end
 
 function Compat.Install(ui)
+    function ui:GetFlag(flag)
+        local control = flags[flag]
+        return control and control:Get()
+    end
+    function ui:SetFlag(flag, value)
+        local control = flags[flag]
+        if control then return control:SetValue(value) end
+    end
     local setTheme = ui.SetTheme
     function ui:SetTheme(name)
         local theme = setTheme(self, name)

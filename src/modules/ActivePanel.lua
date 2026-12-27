@@ -1,167 +1,162 @@
 local Creator = require("./Creator")
-local ActivePanel = {}
-ActivePanel.__index = ActivePanel
+local Panel = {}
+Panel.__index = Panel
 
-local function new(class, props, parent)
+local function make(class, props, parent)
     props.Parent = parent
     return Creator.New(class, props)
 end
 local function round(parent, radius)
-    new("UICorner", { CornerRadius = UDim.new(0, radius) }, parent)
+    make("UICorner", { CornerRadius = UDim.new(0, radius) }, parent)
 end
-local function label(parent, value, size, position, fontSize, weight, color)
-    return new("TextLabel", {
-        Text = value, Size = size, Position = position, BackgroundTransparency = 1,
-        FontFace = Font.new(Creator.Font, weight or Enum.FontWeight.Regular),
-        TextSize = fontSize, TextXAlignment = Enum.TextXAlignment.Left,
-        TextYAlignment = Enum.TextYAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd,
-        ZIndex = 1004, ThemeTag = { TextColor3 = color or "Text" },
+local function color(n) return Color3.fromRGB(n, n, n) end
+local function label(parent, value, size, pos, fontSize, bold)
+    return make("TextLabel", {
+        Text = value, Size = size, Position = pos, BackgroundTransparency = 1,
+        FontFace = Font.new(Creator.Font, bold and Enum.FontWeight.SemiBold or Enum.FontWeight.Regular),
+        TextSize = fontSize, TextColor3 = color(bold and 240 or 168),
+        TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 1003,
     }, parent)
 end
-local function button(parent, value, size, position, callback, color)
-    local result = new("TextButton", {
-        Text = value, Size = size, Position = position,
-        FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold), TextSize = 12,
-        ZIndex = 1004, AutoButtonColor = true,
-        ThemeTag = { BackgroundColor3 = color or "ElementBackground", TextColor3 = "Text" },
+local function button(parent, value, size, pos, callback)
+    local b = make("TextButton", {
+        Text = value, Size = size, Position = pos, BackgroundColor3 = color(42), TextColor3 = color(235),
+        FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium), TextSize = 12, ZIndex = 1004,
     }, parent)
-    round(result, 8)
-    result.Activated:Connect(callback)
-    return result
+    round(b, 7)
+    b.Activated:Connect(callback)
+    return b
 end
 
-function ActivePanel.new(window)
-    local self = setmetatable({ Window = window, Pending = false, ShowAll = false }, ActivePanel)
-    local overlay = new("TextButton", {
-        Name = "NimbusActiveOverlay", Text = "", Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Color3.fromRGB(3, 6, 12), BackgroundTransparency = 0.48,
-        AutoButtonColor = false, ZIndex = 1000, Visible = false,
-    }, window.Parent)
-    self.Overlay = overlay
-    overlay.Activated:Connect(function() self:Hide() end)
-    local panel = new("Frame", {
-        Name = "ActiveFunctionsPanel", Size = UDim2.new(0.9, 0, 0.72, 0),
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-        Active = true, ZIndex = 1001, ThemeTag = { BackgroundColor3 = "Background" },
-    }, overlay)
-    self.Panel = panel
-    round(panel, 14)
-    new("UISizeConstraint", { MaxSize = Vector2.new(440, 470) }, panel)
-    new("UIStroke", { Thickness = 1, Transparency = 0.42, ThemeTag = { Color = "Outline" } }, panel)
-    local heading = new("Frame", { Size = UDim2.new(1, 0, 0, 54), BackgroundTransparency = 1, ZIndex = 1002 }, panel)
-    label(heading, "ACTIVE FUNCTIONS", UDim2.new(1, -106, 0, 19), UDim2.fromOffset(18, 9), 13, Enum.FontWeight.Bold)
-    self.Count = label(heading, "0 running", UDim2.new(1, -106, 0, 16), UDim2.fromOffset(18, 29), 11, Enum.FontWeight.Medium, "Placeholder")
-    button(heading, "Close", UDim2.fromOffset(66, 28), UDim2.new(1, -82, 0, 13), function() self:Hide() end)
-    new("Frame", {
-        Size = UDim2.new(1, -28, 0, 1), Position = UDim2.fromOffset(14, 53),
-        BackgroundTransparency = 0.65, ZIndex = 1003, ThemeTag = { BackgroundColor3 = "Outline" },
-    }, panel)
-    local searchWrap = new("Frame", {
-        Size = UDim2.new(1, -28, 0, 36), Position = UDim2.fromOffset(14, 66),
-        ZIndex = 1002, ThemeTag = { BackgroundColor3 = "ElementBackground" },
-    }, panel)
-    round(searchWrap, 9)
-    new("UIStroke", { Thickness = 1, Transparency = 0.7, ThemeTag = { Color = "Outline" } }, searchWrap)
-    label(searchWrap, "⌕", UDim2.fromOffset(20, 32), UDim2.fromOffset(12, 2), 19, Enum.FontWeight.Regular, "Placeholder")
-    self.Search = new("TextBox", {
-        Size = UDim2.new(1, -46, 1, 0), Position = UDim2.fromOffset(38, 0),
-        BackgroundTransparency = 1, Text = "", PlaceholderText = "Search functions or tabs...",
-        FontFace = Font.new(Creator.Font, Enum.FontWeight.Regular), TextSize = 12,
-        TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 1004,
-        ThemeTag = { TextColor3 = "Text", PlaceholderColor3 = "Placeholder" },
-    }, searchWrap)
-    self.Search:GetPropertyChangedSignal("Text"):Connect(function()
-        if overlay.Visible then self:Render() end
+function Panel.new(window)
+    local self = setmetatable({ Window = window, ShowAll = false }, Panel)
+    local style = window.ActiveStyle or {}
+    self.Style = style
+    local main = window.UIElements.Main.Main
+    local page = make("Frame", {
+        Name = "NimbusActivePage", Position = UDim2.fromOffset(window.SideBarWidth + 6, window.Topbar.Height + 6),
+        Size = UDim2.new(1, -window.SideBarWidth - 12, 1, -window.Topbar.Height - 12),
+        BackgroundColor3 = style.BackgroundColor or color(22), ZIndex = 1000, Visible = false, Active = true,
+    }, main)
+    self.Overlay = page
+    self.Panel = page
+    round(page, 10)
+    label(page, "Active functions", UDim2.new(1, -150, 0, 23), UDim2.fromOffset(16, 10), 16, true)
+    self.Count = label(page, "0 running", UDim2.new(1, -150, 0, 17), UDim2.fromOffset(16, 34), 11)
+    button(page, "Close", UDim2.fromOffset(62, 28), UDim2.new(1, -78, 0, 15), function() self:Hide() end)
+    local search = make("TextBox", {
+        Size = UDim2.new(1, -32, 0, 34), Position = UDim2.fromOffset(16, 57),
+        BackgroundColor3 = style.FieldColor or color(34), TextColor3 = style.TextColor or color(240), PlaceholderColor3 = color(145),
+        PlaceholderText = "Search functions or tabs...", Text = "", ClearTextOnFocus = false,
+        FontFace = Font.new(Creator.Font), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 1004,
+    }, page)
+    round(search, 8)
+    make("UIPadding", { PaddingLeft = UDim.new(0, 10) }, search)
+    self.Search = search
+    search:GetPropertyChangedSignal("Text"):Connect(function() if page.Visible then self:Render() end end)
+    self.ActiveFilter = button(page, "Active", UDim2.fromOffset(68, 26), UDim2.fromOffset(16, 98), function()
+        self.ShowAll = false; self:Render()
     end)
-    self.ActiveFilter = button(panel, "Active", UDim2.fromOffset(79, 28), UDim2.fromOffset(14, 112), function()
-        self.ShowAll = false
-        self:Render()
-    end, "Primary")
-    self.AllFilter = button(panel, "All", UDim2.fromOffset(62, 28), UDim2.fromOffset(99, 112), function()
-        self.ShowAll = true
-        self:Render()
+    self.AllFilter = button(page, "All", UDim2.fromOffset(48, 26), UDim2.fromOffset(90, 98), function()
+        self.ShowAll = true; self:Render()
     end)
-    self.List = new("ScrollingFrame", {
-        Size = UDim2.new(1, -28, 1, -202), Position = UDim2.fromOffset(14, 151),
-        BackgroundTransparency = 1, ScrollBarThickness = 3,
-        CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        ZIndex = 1002, ThemeTag = { ScrollBarImageColor3 = "Outline" },
-    }, panel)
-    new("Frame", {
-        Size = UDim2.new(1, -28, 0, 1), Position = UDim2.new(0, 14, 1, -47),
-        BackgroundTransparency = 0.65, ZIndex = 1003, ThemeTag = { BackgroundColor3 = "Outline" },
-    }, panel)
-    button(panel, "Disable all", UDim2.fromOffset(100, 30), UDim2.new(1, -114, 1, -39), function()
+    button(page, "Disable all", UDim2.fromOffset(86, 26), UDim2.new(1, -102, 0, 98), function()
         window.Activity:DisableAll()
     end)
-    label(panel, "Select a switch to turn it off", UDim2.new(1, -128, 0, 30), UDim2.new(0, 17, 1, -39), 11, Enum.FontWeight.Regular, "Placeholder")
+    self.List = make("ScrollingFrame", {
+        Position = UDim2.fromOffset(16, 134), Size = UDim2.new(1, -32, 1, -146),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3,
+        ScrollBarImageColor3 = color(105), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        ZIndex = 1001,
+    }, page)
     self.Unsubscribe = window.Activity:Subscribe(function()
-        if not overlay.Visible or self.Pending then return end
+        if not page.Visible or self.Pending then return end
         self.Pending = true
         task.defer(function()
             self.Pending = false
             if self.Overlay and self.Overlay.Visible then self:Render() end
         end)
     end)
+    if typeof(style.TextColor) == "Color3" then
+        for _, child in ipairs(page:GetDescendants()) do
+            if child:IsA("TextLabel") then child.TextColor3 = style.TextColor end
+        end
+    end
+    self.ResizeConnection = self.List:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+        if page.Visible then
+            local columns = self.List.AbsoluteSize.X >= 480 and 2 or 1
+            if self.Columns ~= columns then self:Render() end
+        end
+    end)
     return self
 end
 
-function ActivePanel:Render()
+function Panel:Render()
     local entries = self.Window.Activity:List(self.ShowAll)
     local query = string.lower(self.Search.Text or "")
     self.Count.Text = tostring(#self.Window.Activity:List()) .. " running"
-    self.ActiveFilter.BackgroundTransparency = self.ShowAll and 0.5 or 0
-    self.AllFilter.BackgroundTransparency = self.ShowAll and 0 or 0.5
+    self.ActiveFilter.BackgroundColor3 = color(self.ShowAll and 42 or 215)
+    self.ActiveFilter.TextColor3 = color(self.ShowAll and 235 or 22)
+    self.AllFilter.BackgroundColor3 = color(self.ShowAll and 215 or 42)
+    self.AllFilter.TextColor3 = color(self.ShowAll and 22 or 235)
     self.List:ClearAllChildren()
-    new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, self.List)
-    local matches = 0
+    make("UIListLayout", { Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder }, self.List)
+    local groups, order = {}, {}
     for _, entry in ipairs(entries) do
-        local haystack = string.lower(tostring(entry.Title) .. " " .. tostring(entry.Path))
-        if query == "" or string.find(haystack, query, 1, true) then
-            matches += 1
-            local row = new("Frame", {
-                Size = UDim2.new(1, -5, 0, 53), LayoutOrder = matches, ZIndex = 1003,
-                ThemeTag = { BackgroundColor3 = "ElementBackground" },
-            }, self.List)
-            round(row, 9)
-            new("UIStroke", { Thickness = 1, Transparency = 0.86, ThemeTag = { Color = "Outline" } }, row)
-            label(row, tostring(entry.Title), UDim2.new(1, -129, 0, 20), UDim2.fromOffset(11, 6), 12, Enum.FontWeight.SemiBold)
-            label(row, tostring(entry.Path), UDim2.new(1, -129, 0, 16), UDim2.fromOffset(11, 28), 10, Enum.FontWeight.Regular, "Placeholder")
-            button(row, "Go", UDim2.fromOffset(38, 27), UDim2.new(1, -102, 0.5, -14), function()
-                self:Hide()
-                self.Window:Open()
-                if entry.Tab then
-                    pcall(function()
-                        if entry.Tab.Select then entry.Tab:Select() end
-                        if entry.Tab.ScrollToTheElement then entry.Tab:ScrollToTheElement(entry.Index) end
-                    end)
-                end
-            end)
-            local toggle = button(row, "", UDim2.fromOffset(45, 24), UDim2.new(1, -55, 0.5, -12), function()
-                entry.Object:Set(not entry.Enabled)
-            end, entry.Enabled and "Primary" or "Outline")
-            round(toggle, 12)
-            local knob = new("Frame", {
-                Size = UDim2.fromOffset(18, 18), Position = entry.Enabled and UDim2.fromOffset(24, 3) or UDim2.fromOffset(3, 3),
-                BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 1005,
-            }, toggle)
-            round(knob, 9)
+        local path = tostring(entry.Path or "Main")
+        if query == "" or string.find(string.lower(tostring(entry.Title) .. " " .. path), query, 1, true) then
+            if not groups[path] then groups[path] = {}; table.insert(order, path) end
+            table.insert(groups[path], entry)
         end
     end
-    if matches == 0 then
-        local message = query ~= "" and "No functions match your search." or (self.ShowAll and "No functions found." or "No functions are enabled.")
-        label(self.List, message, UDim2.new(1, -10, 0, 42), UDim2.fromOffset(6, 0), 12, Enum.FontWeight.Regular, "Placeholder")
+    local columns = self.List.AbsoluteSize.X >= 480 and 2 or 1
+    self.Columns = columns
+    for i, path in ipairs(order) do
+        local group = make("Frame", { Size = UDim2.new(1, -5, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            BackgroundTransparency = 1, LayoutOrder = i, ZIndex = 1002 }, self.List)
+        make("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, group)
+        local heading = label(group, path .. "  ·  " .. #groups[path], UDim2.new(1, 0, 0, 21), UDim2.new(), 12, true)
+        heading.LayoutOrder = 1
+        local grid = make("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            BackgroundTransparency = 1, LayoutOrder = 2, ZIndex = 1002 }, group)
+        make("UIGridLayout", { CellSize = UDim2.new(1 / columns, columns == 2 and -4 or 0, 0, 36),
+            CellPadding = UDim2.fromOffset(7, 5), FillDirectionMaxCells = columns, SortOrder = Enum.SortOrder.LayoutOrder }, grid)
+        for j, entry in ipairs(groups[path]) do
+            local row = make("Frame", { BackgroundColor3 = self.Style.RowColor or color(33), LayoutOrder = j, ZIndex = 1003 }, grid)
+            round(row, 7)
+            local go = button(row, tostring(entry.Title), UDim2.new(1, -57, 1, 0), UDim2.new(), function()
+                self:Hide(); self.Window:Open()
+                if entry.Tab then pcall(function()
+                    if entry.Tab.Select then entry.Tab:Select() end
+                    if entry.Tab.ScrollToTheElement then entry.Tab:ScrollToTheElement(entry.Index) end
+                end) end
+            end)
+            go.BackgroundTransparency = 1
+            go.TextXAlignment = Enum.TextXAlignment.Left
+            make("UIPadding", { PaddingLeft = UDim.new(0, 9) }, go)
+            local toggle = button(row, "", UDim2.fromOffset(37, 20), UDim2.new(1, -45, 0.5, -10), function()
+                entry.Object:Set(not entry.Enabled)
+            end)
+            toggle.BackgroundColor3 = entry.Enabled and (self.Style.SwitchColor or color(205)) or color(65)
+            round(toggle, 10)
+            local knob = make("Frame", { Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(entry.Enabled and 20 or 3, 3),
+                BackgroundColor3 = color(entry.Enabled and 35 or 170), ZIndex = 1005 }, toggle)
+            round(knob, 7)
+        end
+    end
+    if #order == 0 then label(self.List, query ~= "" and "No matching functions." or "No functions are enabled.",
+        UDim2.new(1, 0, 0, 32), UDim2.new(), 12) end
+    if typeof(self.Style.TextColor) == "Color3" then
+        for _, child in ipairs(self.List:GetDescendants()) do
+            if child:IsA("TextLabel") then child.TextColor3 = self.Style.TextColor end
+        end
     end
 end
-
-function ActivePanel:Show()
-    self.Overlay.Visible = true
-    self:Render()
-end
-function ActivePanel:Hide() self.Overlay.Visible = false end
-function ActivePanel:Destroy()
+function Panel:Show() self.Overlay.Visible = true; self:Render() end
+function Panel:Hide() self.Overlay.Visible = false end
+function Panel:Destroy()
     if self.Unsubscribe then self.Unsubscribe() end
-    self.Overlay:Destroy()
-    self.Overlay = nil
+    if self.ResizeConnection then self.ResizeConnection:Disconnect() end
+    self.Overlay:Destroy(); self.Overlay = nil
 end
-return ActivePanel
+return Panel
