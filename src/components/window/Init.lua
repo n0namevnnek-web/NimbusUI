@@ -29,6 +29,7 @@ local Notified = false
 return function(Config)
 	local Window = {
 		Title = Config.Title or "UI Library",
+		LockedTitle = Config.LockedTitle or Config.LockText or "Locked",
 		Author = Config.Author,
 		Icon = Config.Icon,
 		IconSize = Config.IconSize or 22,
@@ -1713,6 +1714,25 @@ return function(Config)
 		else
 			Window:ShowActive()
 		end
+	end
+	function Window:CreateActiveButton(options)
+		options = options or {}
+		local button = Window:CreateTopbarButton(options.Title or "Active functions", options.Icon or "activity",
+			function() Window:ToggleActive() end, options.LayoutOrder or 95, true, nil)
+		local badge = New("TextLabel", {
+			Parent = button, Size = UDim2.fromOffset(18, 18), AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(1, -1, 0, 1), TextSize = 10, FontFace = Font.new(Creator.Font, Enum.FontWeight.Bold),
+			ZIndex = 10002, BackgroundColor3 = Color3.fromRGB(48, 48, 48), TextColor3 = Color3.fromRGB(245, 245, 245),
+		})
+		New("UICorner", { Parent = badge, CornerRadius = UDim.new(1, 0) })
+		local function refresh()
+			local count = Window.Activity:GetCount()
+			badge.Text = count > 99 and "99+" or tostring(count)
+		end
+		local unsubscribe = Window.Activity:Subscribe(refresh)
+		button.Destroying:Connect(unsubscribe)
+		refresh()
+		return button
 	end
 	function Window:CreateControlCenter(options)
 		if not Window.ControlCenter then

@@ -27,22 +27,7 @@ function ControlCenter.new(window, wind, options)
         Callback = function() window.Activity:DisableAll() end,
     })
     if options.Topbar ~= false then
-        local activityButton = window:CreateTopbarButton("Activity", "activity", function() window:ToggleActive() end, 95, true, nil)
-        local badge = Creator.New("TextLabel", {
-            Parent = activityButton, Size = UDim2.fromOffset(18, 18),
-            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -1, 0, 1),
-            TextSize = 10, FontFace = Font.new(Creator.Font, Enum.FontWeight.Bold),
-            ZIndex = 10002, BackgroundColor3 = Color3.fromRGB(48, 48, 48), TextColor3 = Color3.fromRGB(245, 245, 245),
-        })
-        Creator.New("UICorner", { Parent = badge, CornerRadius = UDim.new(1, 0) })
-        local function refreshBadge()
-            local amount = #window.Activity:List()
-            badge.Visible = amount > 0
-            badge.Text = amount > 99 and "99+" or tostring(amount)
-        end
-        local unsubscribe = window.Activity:Subscribe(refreshBadge)
-        activityButton.Destroying:Connect(unsubscribe)
-        refreshBadge()
+        window:CreateActiveButton()
     end
 
     add("Section", { Title = "Setting profiles" })

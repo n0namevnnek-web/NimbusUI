@@ -2,7 +2,11 @@ local Activity = {}
 Activity.__index = Activity
 
 function Activity.new()
-    return setmetatable({ Entries = {}, ByObject = {}, Listeners = {}, NextId = 0 }, Activity)
+    return setmetatable({ Entries = {}, ByObject = {}, Listeners = {}, NextId = 0, EnabledCount = 0 }, Activity)
+end
+
+function Activity:GetCount()
+    return self.EnabledCount
 end
 
 function Activity:Emit()
@@ -35,6 +39,7 @@ function Activity:Register(object, config)
     }
     self.ByObject[object] = entry
     table.insert(self.Entries, entry)
+    if entry.Enabled then self.EnabledCount += 1 end
     self:Emit()
 end
 
@@ -42,6 +47,7 @@ function Activity:Update(object, value)
     local entry = self.ByObject[object]
     if entry and entry.Enabled ~= (value == true) then
         entry.Enabled = value == true
+        self.EnabledCount += entry.Enabled and 1 or -1
         self:Emit()
     end
 end
@@ -56,7 +62,7 @@ end
 
 function Activity:DisableAll()
     for _, entry in ipairs(self:List()) do
-        entry.Object:Set(false)
+        entry.Object:Set(false, true)
     end
 end
 

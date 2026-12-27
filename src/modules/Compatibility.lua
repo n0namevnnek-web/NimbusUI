@@ -48,9 +48,14 @@ local function decorateControl(control)
         if typeof(frame) == "Instance" and frame:IsA("GuiObject") then frame.Visible = visible == true end
     end
     function control:SetLocked(locked, reason)
-        self.LockedTitle = reason
+        if reason ~= nil then self.LockedTitle = tostring(reason) end
         if locked and self.Lock then return self:Lock() end
         if not locked and self.Unlock then return self:Unlock() end
+    end
+    function control:SetLockedTitle(title)
+        self.LockedTitle = tostring(title or "Locked")
+        if self.Locked and self.Lock then self:Lock() end
+        return self
     end
     function control:SetDisabled(disabled) return self:SetLocked(disabled == true) end
     if not control.SetValue then

@@ -622,7 +622,7 @@ return function(Config)
 		CanHover = false
 		Locked.Active = true
 		Locked.Visible = true
-		LockedTitle.Text = newtitle or "Locked"
+		LockedTitle.Text = newtitle or (Config.Window and Config.Window.LockedTitle) or "Locked"
 	end
 
 	function Element:Unlock()

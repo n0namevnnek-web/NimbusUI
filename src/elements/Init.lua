@@ -1,6 +1,7 @@
 return {
 	Elements = {
 		Paragraph = require("./Paragraph"),
+		CompareBox = require("./CompareBox"),
 		DiscordBox = require("./DiscordBox"),
 		Button = require("./Button"),
 		Toggle = require("./Toggle"),

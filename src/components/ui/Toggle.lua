@@ -182,7 +182,21 @@ function Toggle.New(Value, Icon, IconSize, Parent, Callback, NewElement, Config)
 	local FrameWidth = NewElement and 30 or 20
 	local ToggleWidth = ToggleFrame.Size.X.Offset
 
-	function Toggle:Set(Toggled, isCallback, isAnim)
+	function Toggle:Set(Toggled, isCallback, isAnim, isInstant)
+		-- Initial construction can create hundreds of toggles. Set their visual
+		-- state directly, avoiding a burst of tweens and callback tasks.
+		if isInstant then
+			local glass = ToggleFrame.Frame.Bar.Highlight.Glass
+			ToggleFrame.Frame.Position = UDim2.new(0, Toggled and (ToggleWidth - FrameWidth - 2) or 2, 0.5, 0)
+			ToggleFrame.Layer.ImageTransparency = Toggled and 0 or 1
+			Creator.AddThemeObject(glass, { ImageColor3 = Toggled and "Toggle" or "Text" }, true)
+			Creator.UpdateTheme(glass, false)
+			glass.ImageTransparency = Toggled and 0 or 0.85
+			if IconToggleFrame then IconToggleFrame.ImageTransparency = Toggled and 0 or 1 end
+			local id, size, offset = Toggle:GetGlassFrame(Toggled and 1 or 0)
+			glass.Image, glass.ImageRectSize, glass.ImageRectOffset = id, size, offset
+			return
+		end
 		if not isAnim then
 			if Toggled then
 				Tween(ToggleFrame.Frame, 0.35, {

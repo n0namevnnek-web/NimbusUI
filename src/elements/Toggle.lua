@@ -89,16 +89,17 @@ function Element:New(Config)
 	ToggleFrame.AnchorPoint = Vector2.new(1, Config.Window.NewElements and 0 or 0.5)
 	ToggleFrame.Position = UDim2.new(1, 0, Config.Window.NewElements and 0 or 0.5, 0)
 
-	function Toggle:Set(v, isCallback, isAnim)
-		if CanCallback then
-			ToggleFunc:Set(v, isCallback, isAnim or false)
+	function Toggle:Set(v, isCallback, isAnim, isInstant)
+		-- A locked control cannot be enabled, but must still be stoppable.
+		if CanCallback or v == false then
+			ToggleFunc:Set(v, isCallback, isAnim or false, isInstant)
 			Toggled = v
 			Toggle.Value = v
 			if Config.Window.Activity then Config.Window.Activity:Update(Toggle, v) end
 		end
 	end
 
-	Toggle:Set(Toggled, false, Config.Window.NewElements)
+	Toggle:Set(Toggled, false, true, true)
 	if Config.Window.Activity then Config.Window.Activity:Register(Toggle, Config) end
 
 	local CurInput = Config.WindUI.GenerateGUID()

@@ -63,7 +63,12 @@ function Checkbox.New(Value, Icon, IconSize, Parent, Callback, Config)
         IconCheckboxFrame,
     }, true)
     
-    function Checkbox:Set(Toggled)
+    function Checkbox:Set(Toggled, isCallback, _, isInstant)
+        if isInstant then
+            CheckboxFrame.Layer.ImageTransparency = Toggled and 0 or 1
+            if IconCheckboxFrame then IconCheckboxFrame.ImageLabel.ImageTransparency = Toggled and 0 or 1 end
+            return
+        end
         if Toggled then
             Tween(CheckboxFrame.Layer, 0.06, {
                 ImageTransparency = 0,
@@ -87,7 +92,7 @@ function Checkbox.New(Value, Icon, IconSize, Parent, Callback, Config)
         end
 
         task.spawn(function()
-            if Callback then
+            if Callback and isCallback ~= false then
                 Creator.SafeCallback(Callback, Toggled)
             end
         end)

@@ -61,8 +61,8 @@ function Element:New(config)
     local function updateStats(online, members)
         local parts = {}
         local o, m = count(online), count(members)
-        if o then table.insert(parts, o .. " online") end
-        if m then table.insert(parts, m .. " members") end
+        if o then table.insert(parts, "🟢 " .. o .. " online") end
+        if m then table.insert(parts, "👥 " .. m .. " members") end
         stats.Text = #parts > 0 and table.concat(parts, "   ·   ") or "Member count unavailable"
     end
     updateStats(opts.Online, opts.Members)
