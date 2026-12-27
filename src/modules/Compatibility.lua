@@ -41,6 +41,9 @@ local function decorateControl(control)
     end
     function control:SetVisible(visible)
         local frame = self.ElementFrame
+        if not frame and self.__type then
+            frame = self[self.__type .. "Frame"]
+        end
         if type(frame) == "table" and frame.UIElements then frame = frame.UIElements.Main end
         if typeof(frame) == "Instance" and frame:IsA("GuiObject") then frame.Visible = visible == true end
     end
@@ -49,6 +52,7 @@ local function decorateControl(control)
         if locked and self.Lock then return self:Lock() end
         if not locked and self.Unlock then return self:Unlock() end
     end
+    function control:SetDisabled(disabled) return self:SetLocked(disabled == true) end
     if not control.SetValue then
         function control:SetValue(value)
             if self.__type == "Dropdown" and self.Select then

@@ -32,7 +32,7 @@ Window:CreateControlCenter({
 })
 ```
 
-The center provides an active-functions page in the window's content area with search, Active/All filters, grouped switches, Disable all, and navigation to the originating tab. It also includes named profiles, theme and transparency settings, and a Discord invite card. The topbar activity button opens the page directly. No polling loop is used.
+The center provides an active-functions page in the window's content area with search, Active/All filters, grouped switches, Disable all, and navigation to the originating tab. It also includes named profiles, theme and transparency settings, and a Discord invite card. Click the topbar activity button again to close the page. Use `Window:ToggleActive()`, `Window:ShowActive()` or `Window:HideActive()` directly. No polling loop is used.
 
 Set `ActiveStyle` in `CreateControlCenter`, or call `Window:SetActiveStyle({ BackgroundColor = color, FieldColor = color, RowColor = color, SwitchColor = color, TextColor = color })`.
 

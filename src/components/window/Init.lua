@@ -1704,6 +1704,13 @@ return function(Config)
 	function Window:HideActive()
 		if Window.ActivePanel then Window.ActivePanel:Hide() end
 	end
+	function Window:ToggleActive()
+		if Window.ActivePanel and Window.ActivePanel.Overlay.Visible then
+			Window:HideActive()
+		else
+			Window:ShowActive()
+		end
+	end
 	function Window:CreateControlCenter(options)
 		if not Window.ControlCenter then
 			Window.ControlCenter = require("../../modules/ControlCenter").new(Window, Config.WindUI, options or {})

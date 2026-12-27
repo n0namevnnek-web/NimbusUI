@@ -45,7 +45,7 @@ function Panel.new(window)
     self.Count = label(page, "0 running", UDim2.new(1, -150, 0, 17), UDim2.fromOffset(16, 34), 11)
     button(page, "Close", UDim2.fromOffset(62, 28), UDim2.new(1, -78, 0, 15), function() self:Hide() end)
     local search = make("TextBox", {
-        Size = UDim2.new(1, -32, 0, 34), Position = UDim2.fromOffset(16, 57),
+        Size = UDim2.new(1, -32, 0, 38), Position = UDim2.fromOffset(16, 57),
         BackgroundColor3 = style.FieldColor or color(34), TextColor3 = style.TextColor or color(240), PlaceholderColor3 = color(145),
         PlaceholderText = "Search functions or tabs...", Text = "", ClearTextOnFocus = false,
         FontFace = Font.new(Creator.Font), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 1004,
@@ -54,17 +54,17 @@ function Panel.new(window)
     make("UIPadding", { PaddingLeft = UDim.new(0, 10) }, search)
     self.Search = search
     search:GetPropertyChangedSignal("Text"):Connect(function() if page.Visible then self:Render() end end)
-    self.ActiveFilter = button(page, "Active", UDim2.fromOffset(68, 26), UDim2.fromOffset(16, 98), function()
+    self.ActiveFilter = button(page, "Active", UDim2.fromOffset(68, 28), UDim2.fromOffset(16, 103), function()
         self.ShowAll = false; self:Render()
     end)
-    self.AllFilter = button(page, "All", UDim2.fromOffset(48, 26), UDim2.fromOffset(90, 98), function()
+    self.AllFilter = button(page, "All", UDim2.fromOffset(48, 28), UDim2.fromOffset(90, 103), function()
         self.ShowAll = true; self:Render()
     end)
-    button(page, "Disable all", UDim2.fromOffset(86, 26), UDim2.new(1, -102, 0, 98), function()
+    button(page, "Disable all", UDim2.fromOffset(86, 28), UDim2.new(1, -102, 0, 103), function()
         window.Activity:DisableAll()
     end)
     self.List = make("ScrollingFrame", {
-        Position = UDim2.fromOffset(16, 134), Size = UDim2.new(1, -32, 1, -146),
+        Position = UDim2.fromOffset(16, 141), Size = UDim2.new(1, -32, 1, -153),
         BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3,
         ScrollBarImageColor3 = color(105), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
         ZIndex = 1001,
@@ -119,7 +119,7 @@ function Panel:Render()
         heading.LayoutOrder = 1
         local grid = make("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
             BackgroundTransparency = 1, LayoutOrder = 2, ZIndex = 1002 }, group)
-        make("UIGridLayout", { CellSize = UDim2.new(1 / columns, columns == 2 and -4 or 0, 0, 36),
+        make("UIGridLayout", { CellSize = UDim2.new(1 / columns, columns == 2 and -4 or 0, 0, 42),
             CellPadding = UDim2.fromOffset(7, 5), FillDirectionMaxCells = columns, SortOrder = Enum.SortOrder.LayoutOrder }, grid)
         for j, entry in ipairs(groups[path]) do
             local row = make("Frame", { BackgroundColor3 = self.Style.RowColor or color(33), LayoutOrder = j, ZIndex = 1003 }, grid)

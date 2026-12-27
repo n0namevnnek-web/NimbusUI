@@ -14615,7 +14615,7 @@ label(an,"Active functions",UDim2.new(1,-150,0,23),UDim2.fromOffset(16,10),16,tr
 ak.Count=label(an,"0 running",UDim2.new(1,-150,0,17),UDim2.fromOffset(16,34),11)
 button(an,"Close",UDim2.fromOffset(62,28),UDim2.new(1,-78,0,15),function()ak:Hide()end)
 local ao=make("TextBox",{
-Size=UDim2.new(1,-32,0,34),Position=UDim2.fromOffset(16,57),
+Size=UDim2.new(1,-32,0,38),Position=UDim2.fromOffset(16,57),
 BackgroundColor3=al.FieldColor or color(34),TextColor3=al.TextColor or color(240),PlaceholderColor3=color(145),
 PlaceholderText="Search functions or tabs...",Text="",ClearTextOnFocus=false,
 FontFace=Font.new(aa.Font),TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=1004,
@@ -14624,17 +14624,17 @@ round(ao,8)
 make("UIPadding",{PaddingLeft=UDim.new(0,10)},ao)
 ak.Search=ao
 ao:GetPropertyChangedSignal"Text":Connect(function()if an.Visible then ak:Render()end end)
-ak.ActiveFilter=button(an,"Active",UDim2.fromOffset(68,26),UDim2.fromOffset(16,98),function()
+ak.ActiveFilter=button(an,"Active",UDim2.fromOffset(68,28),UDim2.fromOffset(16,103),function()
 ak.ShowAll=false;ak:Render()
 end)
-ak.AllFilter=button(an,"All",UDim2.fromOffset(48,26),UDim2.fromOffset(90,98),function()
+ak.AllFilter=button(an,"All",UDim2.fromOffset(48,28),UDim2.fromOffset(90,103),function()
 ak.ShowAll=true;ak:Render()
 end)
-button(an,"Disable all",UDim2.fromOffset(86,26),UDim2.new(1,-102,0,98),function()
+button(an,"Disable all",UDim2.fromOffset(86,28),UDim2.new(1,-102,0,103),function()
 ai.Activity:DisableAll()
 end)
 ak.List=make("ScrollingFrame",{
-Position=UDim2.fromOffset(16,134),Size=UDim2.new(1,-32,1,-146),
+Position=UDim2.fromOffset(16,141),Size=UDim2.new(1,-32,1,-153),
 BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,
 ScrollBarImageColor3=color(105),CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,
 ZIndex=1001,
@@ -14689,7 +14689,7 @@ local as=label(ar,aq.."  ·  "..#am[aq],UDim2.new(1,0,0,21),UDim2.new(),12,true)
 as.LayoutOrder=1
 local at=make("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,LayoutOrder=2,ZIndex=1002},ar)
-make("UIGridLayout",{CellSize=UDim2.new(1/ao,ao==2 and-4 or 0,0,36),
+make("UIGridLayout",{CellSize=UDim2.new(1/ao,ao==2 and-4 or 0,0,42),
 CellPadding=UDim2.fromOffset(7,5),FillDirectionMaxCells=ao,SortOrder=Enum.SortOrder.LayoutOrder},at)
 for au,av in ipairs(am[aq])do
 local aw=make("Frame",{BackgroundColor3=ai.Style.RowColor or color(33),LayoutOrder=au,ZIndex=1003},at)
@@ -14760,7 +14760,7 @@ Title="Disable all functions",Icon="power",
 Callback=function()ai.Activity:DisableAll()end,
 })
 if al.Topbar~=false then
-local ao=ai:CreateTopbarButton("Activity","activity",function()ai:ShowActive()end,95,true,nil)
+local ao=ai:CreateTopbarButton("Activity","activity",function()ai:ToggleActive()end,95,true,nil)
 local ap=aa.New("TextLabel",{
 Parent=ao,Size=UDim2.fromOffset(18,18),
 AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(1,-1,0,1),
@@ -17149,6 +17149,13 @@ end
 function aw.HideActive(H)
 if aw.ActivePanel then aw.ActivePanel:Hide()end
 end
+function aw.ToggleActive(H)
+if aw.ActivePanel and aw.ActivePanel.Overlay.Visible then
+aw:HideActive()
+else
+aw:ShowActive()
+end
+end
 function aw.CreateControlCenter(H,J)
 if not aw.ControlCenter then
 aw.ControlCenter=a.aj().new(aw,av.WindUI,J or{})
@@ -17739,6 +17746,9 @@ end
 end
 function ai.SetVisible(ak,al)
 local am=ak.ElementFrame
+if not am and ak.__type then
+am=ak[ak.__type.."Frame"]
+end
 if type(am)=="table"and am.UIElements then am=am.UIElements.Main end
 if typeof(am)=="Instance"and am:IsA"GuiObject"then am.Visible=al==true end
 end
@@ -17747,6 +17757,7 @@ ak.LockedTitle=am
 if al and ak.Lock then return ak:Lock()end
 if not al and ak.Unlock then return ak:Unlock()end
 end
+function ai.SetDisabled(ak,al)return ak:SetLocked(al==true)end
 if not ai.SetValue then
 function ai.SetValue(ak,al)
 if ak.__type=="Dropdown"and ak.Select then

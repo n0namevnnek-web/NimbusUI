@@ -27,7 +27,7 @@ function ControlCenter.new(window, wind, options)
         Callback = function() window.Activity:DisableAll() end,
     })
     if options.Topbar ~= false then
-        local activityButton = window:CreateTopbarButton("Activity", "activity", function() window:ShowActive() end, 95, true, nil)
+        local activityButton = window:CreateTopbarButton("Activity", "activity", function() window:ToggleActive() end, 95, true, nil)
         local badge = Creator.New("TextLabel", {
             Parent = activityButton, Size = UDim2.fromOffset(18, 18),
             AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -1, 0, 1),
