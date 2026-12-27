@@ -10,7 +10,13 @@ local WindUI = loadstring(game:HttpGet(
 ))()
 ```
 
-The returned object retains the WindUI API. See [Example.lua](Example.lua) for the complete window setup, open button and Control Center.
+The returned object retains the WindUI API. See [Example.lua](Example.lua) for the window setup, open button and Control Center. [CompatibilityExample.lua](CompatibilityExample.lua) demonstrates native controls and OasisUI and MacLib style calls.
+
+## Compatibility
+
+Windows accept `Tab` and `AddTab`. Tabs and sections support `Section`, `AddSection`, `Module` and the common `Toggle`, `Dropdown`, `Slider`, `Input`, `Button`, `Paragraph`, `Colorpicker` and `Keybind` methods. The `Add*` methods accept MacLib flag and options arguments. Controls expose common methods such as `SetValue`, `SetVisible`, `SetLocked`, `SetValues` for dropdowns and `SetContent` for paragraphs. Discord cards and window visibility controls are also supported.
+
+Compatibility covers the listed calls. Specialized OasisUI panels, screen buttons, and library-specific configuration formats are not interchangeable. Media boxes currently display their title and description as a paragraph.
 
 ## Control Center
 

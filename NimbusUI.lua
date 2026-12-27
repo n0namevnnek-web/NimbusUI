@@ -4270,7 +4270,7 @@ New=a.m().New
 return[[
 {
   "name": "nimbus-ui",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "main": "./NimbusUI.lua",
   "repository": "https://github.com/n0namevnnek-web/NimbusUI",
   "author": "Footagesus",
@@ -17743,7 +17743,197 @@ end
 
 
 return aw
-end end function a.am():typeof(__modImpl())local aa=a.cache.am if not aa then aa={c=__modImpl()}a.cache.am=aa end return aa.c end end end
+end end function a.am():typeof(__modImpl())local aa=a.cache.am if not aa then aa={c=__modImpl()}a.cache.am=aa end return aa.c end end do local function __modImpl()
+
+
+local aa={}
+
+local function options(af,ai)
+if type(af)=="table"then return af end
+return type(ai)=="table"and ai or{}
+end
+
+local function decorateControl(af)
+if not af or af.__NimbusCompat then return af end
+af.__NimbusCompat=true
+if not af.Get then
+function af.Get(ai)return ai.Value end
+end
+if not af.SetDescription then
+function af.SetDescription(ai,ak)
+if ai.SetDesc then ai:SetDesc(ak)end
+end
+end
+function af.SetVisible(ai,ak)
+local al=ai.ElementFrame
+if type(al)=="table"and al.UIElements then al=al.UIElements.Main end
+if typeof(al)=="Instance"and al:IsA"GuiObject"then al.Visible=ak==true end
+end
+function af.SetLocked(ai,ak,al)
+ai.LockedTitle=al
+if ak and ai.Lock then return ai:Lock()end
+if not ak and ai.Unlock then return ai:Unlock()end
+end
+if not af.SetValue then
+function af.SetValue(ai,ak)
+if ai.Set then return ai:Set(ak,true)end
+if ai.Select then return ai:Select(ak)end
+end
+end
+if af.__type=="Dropdown"then
+function af.SetValues(ai,ak)
+ai.Values=ak or{}
+return ai:Refresh(ai.Values)
+end
+elseif af.__type=="Paragraph"then
+function af.SetContent(ai,ak)
+ai.Desc=tostring(ak or"")
+if ai.SetDesc then ai:SetDesc(ai.Desc)end
+end
+end
+return af
+end
+
+local function decorateContainer(af)
+if not af or af.__NimbusContainer then return af end
+af.__NimbusContainer=true
+local ai=af.Section
+if ai then
+function af.Section(ak,al)
+if type(al)=="string"then al={Title=al}end
+al=al or{}
+local am=decorateControl(decorateContainer(ai(ak,al)))
+am.Tab=ak.Tab or ak
+am.Kind="Section"
+return am
+end
+function af.AddSection(ak,al,am)
+local an=options(al,am)
+if type(al)=="string"and not am then an.Title=al end
+if an.Opened==nil then an.Opened=true end
+return ak:Section(an)
+end
+end
+local ak={Toggle="Toggle",Dropdown="Dropdown",Slider="Slider",Input="Input",
+Button="Button",Paragraph="Paragraph",Colorpicker="Colorpicker",Keybind="Keybind"}
+for al,am in pairs(ak)do
+if type(af[am])=="function"then
+local an=af[am]
+af[am]=function(ao,ap)
+return decorateControl(an(ao,ap or{}))
+end
+af["Add"..al]=function(ao,ap,aq)
+local ar=options(ap,aq)
+ar.Desc=ar.Desc or ar.Description or ar.Content or ar.Tooltip
+if al=="Button"and type(aq)=="function"then ar.Callback=aq end
+if ar.Value==nil then ar.Value=ar.Default end
+if al=="Slider"and(ar.Min~=nil or ar.Max~=nil)then
+ar.Value={Min=ar.Min or 0,Max=ar.Max or 100,Default=ar.Default or ar.Min or 0}
+ar.Step=ar.Step or(ar.Rounding and 10^-ar.Rounding)or 1
+end
+ar.SearchBarEnabled=ar.SearchBarEnabled or ar.Search or false
+return decorateControl(an(ao,ar))
+end
+end
+end
+if ai then
+function af.Module(al,am)
+am=am or{}
+local an=al:Section{Title=am.Title or am.Name or"Module",Icon=am.Icon,
+Desc=am.Desc or am.Description,Opened=am.Opened~=false}
+if am.Toggle==false then return an end
+local ao=an:Toggle{Title="Enabled",Value=am.Default==true,
+Flag=am.Flag,Callback=am.Callback}
+an.Switch=ao
+function an.Get(ap)return ap.Switch.Value end
+function an.SetEnabled(ap,aq,ar)return ap.Switch:Set(aq,not ar)end
+function an.Set(ap,aq,ar)return ap:SetEnabled(aq,ar)end
+function an.ToggleEnabled(ap)return ap:SetEnabled(not ap:Get())end
+return an
+end
+af.AddModule=af.Module
+af.Feature=af.Module
+end
+function af.AddDiscordBox(al,am,an)
+local ao=options(am,an)
+ao.Name=ao.Name or ao.Title
+ao.Tag=ao.Tag or"Roblox Script"
+local ap=al:DiscordBox(ao)
+return ap
+end
+function af.AddMediaBox(al,am,an)
+local ao=options(am,an)
+return decorateControl(al:Paragraph{Title=ao.Title or"Media",Desc=ao.Description or ao.Content or""})
+end
+return af
+end
+
+function aa.Window(af,ai)
+local ak=af.Tab
+af.Def=af.Def or ai
+function af.Tab(al,am)
+if type(am)=="string"then am={Title=am}end
+local an=decorateContainer(ak(al,am))
+an.Kind="Tab"
+an.Path=an.Title
+return an
+end
+function af.AddTab(al,am)return al:Tab(am)end
+function af.SetSubtitle(al,am)return al:SetAuthor(am)end
+function af.SetBackgroundImageOpacity(al,am)return al:SetBackgroundImageTransparency(am)end
+function af.SetOpenButtonStatus(al,am)
+al.IsOpenButtonEnabled=am==true
+if not am and al.OpenButtonMain then al.OpenButtonMain:Visible(false)end
+end
+local al=af.SelectTab
+function af.SelectTab(am,an,ao)
+if type(an)=="table"and an.Select then
+an:Select()
+if ao and ao.Open then ao:Open()end
+return
+end
+return al(am,an)
+end
+function af.SetVisible(am,an)
+if an then return am:Open()end
+return am:Close()
+end
+function af.SetMinimized(am,an)return am:SetVisible(not an)end
+return af
+end
+
+function aa.Install(af)
+local ai=af.SetTheme
+function af.SetTheme(ak,al)
+local am=ai(ak,al)
+if am then
+am.Palette=al
+am.Presets=ak.Themes
+end
+return am
+end
+af:SetTheme"Dark"
+local ak=af.CreateWindow
+function af.CreateWindow(al,am)
+am=am or{}
+am.Author=am.Author or am.Subtitle
+am.BackgroundImage=am.BackgroundImage or am.Background
+if am.Theme=="Obsidian"then am.Theme="Obsidian"end
+local an=ak(al,am)
+if an then
+if am.OpenButton==false then
+an.IsOpenButtonEnabled=false
+if an.OpenButtonMain then an.OpenButtonMain:Visible(false)end
+end
+return aa.Window(an,am)
+end
+end
+function af.Unload(al)
+if al.Window then return al.Window:Destroy()end
+end
+return af
+end
+return aa end function a.an():typeof(__modImpl())local aa=a.cache.an if not aa then aa={c=__modImpl()}a.cache.an=aa end return aa.c end end end
 
 local aa={
 Window=nil,
@@ -18047,6 +18237,10 @@ end
 
 aa.Themes=a.y()(aa,au)
 
+aa.Themes.Obsidian=table.clone(aa.Themes.Dark)
+aa.Themes.Obsidian.Name="Obsidian"
+aa.Themes.Obsidian.Palette="Obsidian"
+
 au.Themes=aa.Themes
 
 aa:SetTheme"Dark"
@@ -18186,4 +18380,4 @@ end
 return l
 end
 
-return aa
+return a.an().Install(aa)

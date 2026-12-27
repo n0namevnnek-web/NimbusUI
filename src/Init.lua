@@ -299,6 +299,10 @@ function WindUI:Popup(PopupConfig)
 end
 
 WindUI.Themes = require("./themes/Init")(WindUI, Creator)
+-- A neutral preset for scripts using the OasisUI theme name.
+WindUI.Themes.Obsidian = table.clone(WindUI.Themes.Dark)
+WindUI.Themes.Obsidian.Name = "Obsidian"
+WindUI.Themes.Obsidian.Palette = "Obsidian"
 
 Creator.Themes = WindUI.Themes
 
@@ -439,4 +443,4 @@ function WindUI:CreateWindow(Config)
 	return Window
 end
 
-return WindUI
+return require("./modules/Compatibility").Install(WindUI)
