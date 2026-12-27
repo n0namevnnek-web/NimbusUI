@@ -1,0 +1,23 @@
+{
+  "name": "nimbus-ui",
+  "version": "1.0.0",
+  "main": "./NimbusUI.lua",
+  "repository": "https://github.com/n0namevnnek-web/NimbusUI",
+  "author": "Footagesus",
+  "description": "Performance-oriented WindUI fork with activity controls and profiles",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build-performance.cjs"
+  },
+  "keywords": [
+    "ui-library",
+    "ui-design",
+    "script",
+    "script-hub",
+    "exploiting"
+  ],
+  "devDependencies": {
+    "chokidar-cli": "^3.0.0",
+    "concurrently": "^9.2.0"
+  }
+}

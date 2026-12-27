@@ -1,0 +1,58 @@
+# NimbusUI
+
+Performance-oriented WindUI fork with an activity panel, named setting profiles and a Discord community card. Based on [WindUI](https://github.com/Footagesus/WindUI) by Footagesus under MIT. Icon packs come from [Footagesus/Icons](https://github.com/Footagesus/Icons), also MIT. Original licenses are included.
+
+## Load
+
+```lua
+local WindUI = loadstring(game:HttpGet(
+    "https://raw.githubusercontent.com/n0namevnnek-web/NimbusUI/refs/heads/main/NimbusUI.lua"
+))()
+```
+
+The returned object retains the WindUI API. See [Example.lua](Example.lua) for the complete window setup, open button and Control Center.
+
+## Control Center
+
+```lua
+Window:CreateControlCenter({
+    Discord = {
+        Name = "Community",
+        Description = "Updates and support.",
+        Invite = "https://discord.gg/YOUR_INVITE",
+    },
+    EditDiscordInvite = false,
+    Topbar = true,
+})
+```
+
+The center provides an active-functions panel, a Show all filter, individual on/off controls, Disable all, navigation to the originating tab, named profiles, theme and transparency settings, and a Discord invite card. The topbar activity button opens the panel directly. No polling loop is used.
+
+Toggles are tracked automatically. Set `ActivityPath` for a descriptive location or `TrackActive = false` to exclude a toggle. Set `TrackProfile = false` to exclude a control from profiles. Give settings stable `Flag` values so profiles remain compatible when titles change.
+
+```lua
+Window:ShowActive()
+Window:HideActive()
+Window.Activity:DisableAll()
+Window.Profiles:Save("Default")
+Window.Profiles:Load("Default")
+```
+
+Profiles include supported toggle, slider, input, dropdown, keybind and color settings plus theme and transparency. They persist under `NimbusUI/Profiles/` when file APIs are available. Otherwise they last for the current session. Loading is explicit and may invoke feature callbacks.
+
+## Transparency and open button
+
+Set `Transparent = true` in `CreateWindow` and adjust `WindUI.TransparencyValue` from 0 to 0.9. `BackgroundImageTransparency` controls the separate background image. Use `Window:SetBackgroundTransparency(0.4)` to change the window effect at runtime. Acrylic is optional and can cost GPU time.
+
+Use `Window:EditOpenButton({ OnlyMobile = false, Enabled = true, Draggable = true, ... })` to show the built-in button when the window is closed on desktop and mobile. The complete configuration is in the example.
+
+## Builds
+
+- `NimbusUI.lua` includes the Lucide icon pack and is recommended for faster loading.
+- `NimbusUI.full.lua` adds Solar, Craft, Geist, SF Symbols and Gravity. Packs initialize on demand.
+
+Both builds avoid startup icon HTTP requests, avoid repeatedly updating all fonts, and reduce work during dragging, sliders and hover. Background URLs and optional assets can still require network access.
+
+## Build from source
+
+Install Node.js and Darklua 0.19.0, then run `node build-performance.cjs`. Set `DARKLUA` to the executable path if it is not on PATH.
