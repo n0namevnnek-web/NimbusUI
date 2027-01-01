@@ -26718,7 +26718,7 @@ New=a.r().New
 return[[
 {
   "name": "nimbus-ui",
-  "version": "1.2.9",
+  "version": "1.2.10",
   "main": "./NimbusUI.lua",
   "repository": "https://github.com/n0namevnnek-web/NimbusUI",
   "author": "Footagesus",
@@ -37193,6 +37193,10 @@ local function round(ai,ak)
 make("UICorner",{CornerRadius=UDim.new(0,ak)},ai)
 end
 local function color(ai)return Color3.fromRGB(ai,ai,ai)end
+local function themeColor(ai,ak)
+local al=aa.GetThemeProperty(ai,aa.Theme)
+return typeof(al)=="Color3"and al or ak
+end
 local function label(ai,ak,al,am,an,ao)
 return make("TextLabel",{
 Text=ak,Size=al,Position=am,BackgroundTransparency=1,
@@ -37281,68 +37285,80 @@ end
 
 function af.Render(ai)
 local ak=ai.Window.Activity:List(ai.ShowAll)
+local function translated(al)
+if ai.Window.TextTranslator then
+local am,an=pcall(ai.Window.TextTranslator,al)
+if am and type(an)=="string"then return an end
+end
+return al
+end
 local al=string.lower(ai.Search.Text or"")
-ai.Count.Text=tostring(#ai.Window.Activity:List()).." running"
-ai.ActiveFilter.BackgroundColor3=color(ai.ShowAll and 42 or 215)
-ai.ActiveFilter.TextColor3=color(ai.ShowAll and 235 or 22)
-ai.AllFilter.BackgroundColor3=color(ai.ShowAll and 215 or 42)
-ai.AllFilter.TextColor3=color(ai.ShowAll and 22 or 235)
+local am=#ai.Window.Activity:List()
+ai.Count.Text=tostring(am).." "..translated"running"
+local an=themeColor("Text",color(240))
+local ao=themeColor("ElementBackground",color(42))
+local ap=(an.R+an.G+an.B)/3>0.5 and color(22)or color(245)
+ai.ActiveFilter.BackgroundColor3=ai.ShowAll and ao or an
+ai.ActiveFilter.TextColor3=ai.ShowAll and an or ap
+ai.AllFilter.BackgroundColor3=ai.ShowAll and an or ao
+ai.AllFilter.TextColor3=ai.ShowAll and ap or an
 ai.List:ClearAllChildren()
 make("UIListLayout",{Padding=UDim.new(0,14),SortOrder=Enum.SortOrder.LayoutOrder},ai.List)
-local am,an={},{}
-for ao,ap in ipairs(ak)do
-local aq=tostring(ap.Path or"Main")
-if al==""or string.find(string.lower(tostring(ap.Title).." "..aq),al,1,true)then
-if not am[aq]then am[aq]={};table.insert(an,aq)end
-table.insert(am[aq],ap)
+local aq,ar={},{}
+for as,at in ipairs(ak)do
+local au=tostring(at.Path or"Main")
+local av=tostring(at.Title).." "..au.." "..translated(tostring(at.Title)).." "..translated(au)
+if al==""or string.find(string.lower(av),al,1,true)then
+if not aq[au]then aq[au]={};table.insert(ar,au)end
+table.insert(aq[au],at)
 end
 end
-local ao=ai.List.AbsoluteSize.X>=560 and 2 or 1
-ai.Columns=ao
-for ap,aq in ipairs(an)do
-local ar=make("Frame",{Size=UDim2.new(1,-5,0,0),AutomaticSize=Enum.AutomaticSize.Y,
-BackgroundTransparency=1,LayoutOrder=ap,ZIndex=1002},ai.List)
-make("UIListLayout",{Padding=UDim.new(0,7),SortOrder=Enum.SortOrder.LayoutOrder},ar)
-local as=label(ar,aq.."  ·  "..#am[aq],UDim2.new(1,0,0,23),UDim2.new(),12,true)
-as.LayoutOrder=1
-local at=make("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
-BackgroundTransparency=1,LayoutOrder=2,ZIndex=1002},ar)
-make("UIGridLayout",{CellSize=UDim2.new(1/ao,ao==2 and-4 or 0,0,46),
-CellPadding=UDim2.fromOffset(8,7),FillDirectionMaxCells=ao,SortOrder=Enum.SortOrder.LayoutOrder},at)
-for au,av in ipairs(am[aq])do
-local aw=make("Frame",{BackgroundColor3=ai.Style.RowColor or color(33),LayoutOrder=au,ZIndex=1003,
-ThemeTag=ai.Style.RowColor and nil or{BackgroundColor3="ElementBackground",BackgroundTransparency="ElementBackgroundTransparency"}},at)
-round(aw,8)
-local ax=button(aw,tostring(av.Title),UDim2.new(1,-57,1,0),UDim2.new(),function()
+local as=ai.List.AbsoluteSize.X>=560 and 2 or 1
+ai.Columns=as
+for at,au in ipairs(ar)do
+local av=make("Frame",{Size=UDim2.new(1,-5,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,LayoutOrder=at,ZIndex=1002},ai.List)
+make("UIListLayout",{Padding=UDim.new(0,7),SortOrder=Enum.SortOrder.LayoutOrder},av)
+local aw=label(av,translated(au).."  ·  "..#aq[au],UDim2.new(1,0,0,23),UDim2.new(),12,true)
+aw.LayoutOrder=1
+local ax=make("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,LayoutOrder=2,ZIndex=1002},av)
+make("UIGridLayout",{CellSize=UDim2.new(1/as,as==2 and-4 or 0,0,46),
+CellPadding=UDim2.fromOffset(8,7),FillDirectionMaxCells=as,SortOrder=Enum.SortOrder.LayoutOrder},ax)
+for ay,az in ipairs(aq[au])do
+local aA=make("Frame",{BackgroundColor3=ai.Style.RowColor or color(33),LayoutOrder=ay,ZIndex=1003,
+ThemeTag=not ai.Style.RowColor and{BackgroundColor3="ElementBackground",BackgroundTransparency="ElementBackgroundTransparency"}or nil},ax)
+round(aA,8)
+local aB=button(aA,translated(tostring(az.Title)),UDim2.new(1,-57,1,0),UDim2.new(),function()
 ai:Hide();ai.Window:Open()
-if av.Tab then pcall(function()
-if av.Tab.Select then av.Tab:Select()end
-if av.Tab.ScrollToTheElement then av.Tab:ScrollToTheElement(av.Index)end
+if az.Tab then pcall(function()
+if az.Tab.Select then az.Tab:Select()end
+if az.Tab.ScrollToTheElement then az.Tab:ScrollToTheElement(az.Index)end
 end)end
 end)
-ax.BackgroundTransparency=1
-ax.TextXAlignment=Enum.TextXAlignment.Left
-ax.TextSize=12
-make("UIPadding",{PaddingLeft=UDim.new(0,9)},ax)
-local ay=make("TextButton",{
+aB.BackgroundTransparency=1
+aB.TextXAlignment=Enum.TextXAlignment.Left
+aB.TextSize=12
+make("UIPadding",{PaddingLeft=UDim.new(0,9)},aB)
+local b=make("TextButton",{
 Text="",Size=UDim2.fromOffset(39,22),Position=UDim2.new(1,-48,0.5,-11),
-BackgroundColor3=av.Enabled and(ai.Style.SwitchColor or color(225))or color(70),
+BackgroundColor3=az.Enabled and(ai.Style.SwitchColor or color(225))or color(70),
 ZIndex=1004,
-},aw)
-ay.Activated:Connect(function()
-av.Object:Set(not av.Enabled)
+},aA)
+b.Activated:Connect(function()
+az.Object:Set(not az.Enabled)
 end)
-round(ay,11)
-local az=make("Frame",{Size=UDim2.fromOffset(16,16),Position=UDim2.fromOffset(av.Enabled and 20 or 3,3),
-BackgroundColor3=color(av.Enabled and 35 or 170),ZIndex=1005},ay)
-round(az,8)
+round(b,11)
+local d=make("Frame",{Size=UDim2.fromOffset(16,16),Position=UDim2.fromOffset(az.Enabled and 20 or 3,3),
+BackgroundColor3=color(az.Enabled and 35 or 170),ZIndex=1005},b)
+round(d,8)
 end
 end
-if#an==0 then label(ai.List,al~=""and"No matching functions."or"No functions are enabled.",
+if#ar==0 then label(ai.List,al~=""and"No matching functions."or"No functions are enabled.",
 UDim2.new(1,0,0,32),UDim2.new(),12)end
 if typeof(ai.Style.TextColor)=="Color3"then
-for ap,aq in ipairs(ai.List:GetDescendants())do
-if aq:IsA"TextLabel"then aq.TextColor3=ai.Style.TextColor end
+for at,au in ipairs(ai.List:GetDescendants())do
+if au:IsA"TextLabel"then au.TextColor3=ai.Style.TextColor end
 end
 end
 end
@@ -39767,6 +39783,10 @@ if aw.ActivePanel then
 aw.ActivePanel:Destroy()
 aw.ActivePanel=nil
 end
+end
+function aw.SetTextTranslator(H,J)
+aw.TextTranslator=type(J)=="function"and J or nil
+if aw.ActivePanel and aw.ActivePanel.Overlay.Visible then aw.ActivePanel:Render()end
 end
 function aw.ShowActive(H,J)
 if aw.Destroyed then return end

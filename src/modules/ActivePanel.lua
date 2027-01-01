@@ -10,6 +10,10 @@ local function round(parent, radius)
     make("UICorner", { CornerRadius = UDim.new(0, radius) }, parent)
 end
 local function color(n) return Color3.fromRGB(n, n, n) end
+local function themeColor(key, fallback)
+    local value = Creator.GetThemeProperty(key, Creator.Theme)
+    return typeof(value) == "Color3" and value or fallback
+end
 local function label(parent, value, size, pos, fontSize, bold)
     return make("TextLabel", {
         Text = value, Size = size, Position = pos, BackgroundTransparency = 1,
@@ -98,18 +102,30 @@ end
 
 function Panel:Render()
     local entries = self.Window.Activity:List(self.ShowAll)
+    local function translated(value)
+        if self.Window.TextTranslator then
+            local ok, result = pcall(self.Window.TextTranslator, value)
+            if ok and type(result) == "string" then return result end
+        end
+        return value
+    end
     local query = string.lower(self.Search.Text or "")
-    self.Count.Text = tostring(#self.Window.Activity:List()) .. " running"
-    self.ActiveFilter.BackgroundColor3 = color(self.ShowAll and 42 or 215)
-    self.ActiveFilter.TextColor3 = color(self.ShowAll and 235 or 22)
-    self.AllFilter.BackgroundColor3 = color(self.ShowAll and 215 or 42)
-    self.AllFilter.TextColor3 = color(self.ShowAll and 22 or 235)
+    local count = #self.Window.Activity:List()
+    self.Count.Text = tostring(count) .. " " .. translated("running")
+    local foreground = themeColor("Text", color(240))
+    local surface = themeColor("ElementBackground", color(42))
+    local selectedText = (foreground.R + foreground.G + foreground.B) / 3 > 0.5 and color(22) or color(245)
+    self.ActiveFilter.BackgroundColor3 = self.ShowAll and surface or foreground
+    self.ActiveFilter.TextColor3 = self.ShowAll and foreground or selectedText
+    self.AllFilter.BackgroundColor3 = self.ShowAll and foreground or surface
+    self.AllFilter.TextColor3 = self.ShowAll and selectedText or foreground
     self.List:ClearAllChildren()
     make("UIListLayout", { Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder }, self.List)
     local groups, order = {}, {}
     for _, entry in ipairs(entries) do
         local path = tostring(entry.Path or "Main")
-        if query == "" or string.find(string.lower(tostring(entry.Title) .. " " .. path), query, 1, true) then
+        local searchable = tostring(entry.Title) .. " " .. path .. " " .. translated(tostring(entry.Title)) .. " " .. translated(path)
+        if query == "" or string.find(string.lower(searchable), query, 1, true) then
             if not groups[path] then groups[path] = {}; table.insert(order, path) end
             table.insert(groups[path], entry)
         end
@@ -120,7 +136,7 @@ function Panel:Render()
         local group = make("Frame", { Size = UDim2.new(1, -5, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
             BackgroundTransparency = 1, LayoutOrder = i, ZIndex = 1002 }, self.List)
         make("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder }, group)
-        local heading = label(group, path .. "  ·  " .. #groups[path], UDim2.new(1, 0, 0, 23), UDim2.new(), 12, true)
+        local heading = label(group, translated(path) .. "  ·  " .. #groups[path], UDim2.new(1, 0, 0, 23), UDim2.new(), 12, true)
         heading.LayoutOrder = 1
         local grid = make("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
             BackgroundTransparency = 1, LayoutOrder = 2, ZIndex = 1002 }, group)
@@ -128,9 +144,9 @@ function Panel:Render()
             CellPadding = UDim2.fromOffset(8, 7), FillDirectionMaxCells = columns, SortOrder = Enum.SortOrder.LayoutOrder }, grid)
         for j, entry in ipairs(groups[path]) do
             local row = make("Frame", { BackgroundColor3 = self.Style.RowColor or color(33), LayoutOrder = j, ZIndex = 1003,
-                ThemeTag = self.Style.RowColor and nil or { BackgroundColor3 = "ElementBackground", BackgroundTransparency = "ElementBackgroundTransparency" } }, grid)
+                ThemeTag = not self.Style.RowColor and { BackgroundColor3 = "ElementBackground", BackgroundTransparency = "ElementBackgroundTransparency" } or nil }, grid)
             round(row, 8)
-            local go = button(row, tostring(entry.Title), UDim2.new(1, -57, 1, 0), UDim2.new(), function()
+            local go = button(row, translated(tostring(entry.Title)), UDim2.new(1, -57, 1, 0), UDim2.new(), function()
                 self:Hide(); self.Window:Open()
                 if entry.Tab then pcall(function()
                     if entry.Tab.Select then entry.Tab:Select() end

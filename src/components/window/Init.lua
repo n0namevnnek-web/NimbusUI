@@ -1697,6 +1697,10 @@ return function(Config)
 			Window.ActivePanel = nil
 		end
 	end
+	function Window:SetTextTranslator(translator)
+		Window.TextTranslator = type(translator) == "function" and translator or nil
+		if Window.ActivePanel and Window.ActivePanel.Overlay.Visible then Window.ActivePanel:Render() end
+	end
 	function Window:ShowActive(style)
 		if Window.Destroyed then return end
 		if style then Window:SetActiveStyle(style) end
