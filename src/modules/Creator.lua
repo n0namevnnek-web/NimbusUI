@@ -225,7 +225,9 @@ end
 
 function Creator.AddFontObject(Object)
 	table.insert(Creator.FontObjects, Object)
-	Object.FontFace = Font.new(Creator.Font, Object.FontFace.Weight, Object.FontFace.Style)
+	local current = Object.FontFace
+	local desired = Font.new(Creator.Font, current.Weight, current.Style)
+	if current ~= desired then Object.FontFace = desired end
 end
 
 function Creator.UpdateFont(FontId)
@@ -344,9 +346,9 @@ function Creator.UpdateTheme(TargetObject, isTween, isTweenTarget, Duration, Eas
 			local value = Creator.GetThemeProperty(ColorKey, Creator.Theme)
 			if value ~= nil then
 				if typeof(value) == "Color3" then
-					local gradient = objData.Object:FindFirstChild("LibraryGradient")
-					if gradient then
-						gradient:Destroy()
+					if objData.Gradient then
+						objData.Gradient:Destroy()
+						objData.Gradient = nil
 					end
 
 					if isTweenTarget then
@@ -365,13 +367,14 @@ function Creator.UpdateTheme(TargetObject, isTween, isTweenTarget, Duration, Eas
 				elseif typeof(value) == "table" and value.Color and value.Transparency then
 					objData.Object[Property] = Color3.new(1, 1, 1)
 
-					local gradient = objData.Object:FindFirstChild("LibraryGradient")
+					local gradient = objData.Gradient or objData.Object:FindFirstChild("LibraryGradient")
 					if not gradient then
 						gradient = Instance.new("UIGradient")
 						gradient.Name = "LibraryGradient"
 						gradient.Parent = objData.Object
 					end
 
+					objData.Gradient = gradient
 					gradient.Color = value.Color
 					gradient.Transparency = value.Transparency
 
@@ -396,9 +399,9 @@ function Creator.UpdateTheme(TargetObject, isTween, isTweenTarget, Duration, Eas
 					end
 				end
 			else
-				local gradient = objData.Object:FindFirstChild("LibraryGradient")
-				if gradient then
-					gradient:Destroy()
+				if objData.Gradient then
+					objData.Gradient:Destroy()
+					objData.Gradient = nil
 				end
 			end
 		end
@@ -501,7 +504,8 @@ function Creator.New(Name, Properties, Children)
 	local Object = Instance.new(Name)
 
 	for Name, Value in next, Creator.DefaultProperties[Name] or {} do
-		Object[Name] = Value
+		-- Avoid writing a default that the caller immediately overrides.
+		if not Properties or Properties[Name] == nil then Object[Name] = Value end
 	end
 
 	for Name, Value in next, Properties or {} do
@@ -933,70 +937,20 @@ function Creator:AddColor(base, add, weight)
 end
 
 function Creator:GetElementPosition(elements, targetIndex, isHStack)
-	if type(targetIndex) ~= "number" or targetIndex ~= math.floor(targetIndex) then
-		return nil, 1
-	end
-
-	-- local maxIndex = 0
-	-- for k,_ in next, elements do
-	--     if type(k) == "number" and k > maxIndex then maxIndex = k end
-	-- end
-
-	local maxIndex = #elements
-	--print(maxIndex)
-
-	if maxIndex == 0 or targetIndex < 1 or targetIndex > maxIndex then
-		return nil, 2
-	end
-
-	local function isDelimiter(el)
-		if el == nil then
-			return true
-		end
-		local t = el.__type
-		return t == "Divider" or t == "Space" or t == "Section"
-	end
-
-	if isDelimiter(elements[targetIndex]) then
-		return nil, 3
-	end
-
-	local function calculate(pos, size)
-		if size == 1 then
-			return "Squircle"
-		end
-		if pos == 1 then
-			return isHStack and "SquircleH-TL-TR" or "Squircle-TL-TR"
-		end
-		if pos == size then
-			return isHStack and "SquircleH-BL-BR" or "Squircle-BL-BR"
-		end
-		return "Square"
-	end
-
-	local groupStart = 1
-	local groupCount = 0
-
-	for i = 1, maxIndex do
-		local el = elements[i]
-		if isDelimiter(el) then
-			if targetIndex >= groupStart and targetIndex <= i - 1 then
-				local pos = targetIndex - groupStart + 1
-				return calculate(pos, groupCount)
-			end
-			groupStart = i + 1
-			groupCount = 0
-		else
-			groupCount = groupCount + 1
-		end
-	end
-
-	if targetIndex >= groupStart and targetIndex <= maxIndex then
-		local pos = targetIndex - groupStart + 1
-		return calculate(pos, groupCount)
-	end
-
-	return nil, 4
+    if type(targetIndex) ~= "number" or targetIndex ~= math.floor(targetIndex) then return nil, 1 end
+    if targetIndex < 1 or targetIndex > #elements then return nil, 2 end
+    local function delimiter(el)
+        if not el then return true end
+        local kind = el.__type
+        return kind == "Divider" or kind == "Space" or kind == "Section"
+    end
+    if delimiter(elements[targetIndex]) then return nil, 3 end
+    local first = delimiter(elements[targetIndex - 1])
+    local last = delimiter(elements[targetIndex + 1])
+    if first and last then return "Squircle" end
+    if first then return isHStack and "SquircleH-TL-TR" or "Squircle-TL-TR" end
+    if last then return isHStack and "SquircleH-BL-BR" or "Squircle-BL-BR" end
+    return "Square"
 end
 
 return Creator

@@ -125,12 +125,18 @@ function Section.New(SectionConfig, Parent, Folder, UIScale, Window)
         return TabModule.New(TabConfig, UIScale)
     end
     
+    local sizeTween, pendingSize = nil, false
+    local function stopSizeTween()
+        if sizeTween then sizeTween:Cancel(); sizeTween = nil end
+    end
     function SectionModule:Open()
         if SectionModule.Expandable then
             SectionModule.Opened = true
-            Tween(SectionFrame, 0.33, {
+            stopSizeTween()
+            sizeTween = Tween(SectionFrame, 0.33, {
                 Size = UDim2.new(1,0,0, SectionModule.HeaderSize + (SectionFrame.Content.AbsoluteSize.Y/UIScale))
-            }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
+            }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+            sizeTween:Play()
             
             Tween(ChevronIconFrame.ImageLabel, 0.1, {Rotation = 180}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
         end
@@ -138,9 +144,11 @@ function Section.New(SectionConfig, Parent, Folder, UIScale, Window)
     function SectionModule:Close()
         if SectionModule.Expandable then
             SectionModule.Opened = false
-            Tween(SectionFrame, 0.26, {
+            stopSizeTween()
+            sizeTween = Tween(SectionFrame, 0.26, {
                 Size = UDim2.new(1,0,0, SectionModule.HeaderSize)
-            }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
+            }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+            sizeTween:Play()
             Tween(ChevronIconFrame.ImageLabel, 0.1, {Rotation = 0}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
         end
     end
@@ -156,9 +164,15 @@ function Section.New(SectionConfig, Parent, Folder, UIScale, Window)
     end)
     
     Creator.AddSignal(SectionFrame.Content.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
-        if SectionModule.Opened then
-            SectionModule:Open()
-        end
+        if not SectionModule.Opened or pendingSize then return end
+        pendingSize = true
+        task.defer(function()
+            pendingSize = false
+            if not SectionModule.Opened or not SectionFrame.Parent then return end
+            local target = UDim2.new(1,0,0, SectionModule.HeaderSize + (SectionFrame.Content.AbsoluteSize.Y/UIScale))
+            stopSizeTween()
+            if SectionFrame.Size ~= target then SectionFrame.Size = target end
+        end)
     end)
     
     if SectionModule.Opened then

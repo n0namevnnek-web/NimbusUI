@@ -117,7 +117,7 @@ return {
 				end
 
 				if Window.NewElements then
-					tbl:UpdateAllElementShapes(tbl)
+					tbl:UpdateAllElementShapes(tbl, math.max(1, config.Index - 1), config.Index)
 				end
 
 				if OnElementCreateFunction then
@@ -126,8 +126,10 @@ return {
 				return content
 			end
 		end
-		function tbl:UpdateAllElementShapes(bbb)
-			for i, element in next, bbb.Elements do
+		function tbl:UpdateAllElementShapes(bbb, first, last)
+			for i = first or 1, last or #bbb.Elements do
+				local element = bbb.Elements[i]
+				if not element then continue end
 				local frame
 				for key, value in pairs(element) do
 					if typeof(value) == "table" and key:match("Frame$") then

@@ -25032,7 +25032,9 @@ end
 
 function p.AddFontObject(r)
 table.insert(p.FontObjects,r)
-r.FontFace=Font.new(p.Font,r.FontFace.Weight,r.FontFace.Style)
+local u=r.FontFace
+local v=Font.new(p.Font,u.Weight,u.Style)
+if u~=v then r.FontFace=v end
 end
 
 function p.UpdateFont(r)
@@ -25151,9 +25153,9 @@ for C,F in pairs(B.Properties or{})do
 local G=p.GetThemeProperty(F,p.Theme)
 if G~=nil then
 if typeof(G)=="Color3"then
-local H=B.Object:FindFirstChild"LibraryGradient"
-if H then
-H:Destroy()
+if B.Gradient then
+B.Gradient:Destroy()
+B.Gradient=nil
 end
 
 if v then
@@ -25172,13 +25174,14 @@ end
 elseif typeof(G)=="table"and G.Color and G.Transparency then
 B.Object[C]=Color3.new(1,1,1)
 
-local H=B.Object:FindFirstChild"LibraryGradient"
+local H=B.Gradient or B.Object:FindFirstChild"LibraryGradient"
 if not H then
 H=Instance.new"UIGradient"
 H.Name="LibraryGradient"
 H.Parent=B.Object
 end
 
+B.Gradient=H
 H.Color=G.Color
 H.Transparency=G.Transparency
 
@@ -25203,9 +25206,9 @@ B.Object[C]=G
 end
 end
 else
-local H=B.Object:FindFirstChild"LibraryGradient"
-if H then
-H:Destroy()
+if B.Gradient then
+B.Gradient:Destroy()
+B.Gradient=nil
 end
 end
 end
@@ -25308,7 +25311,8 @@ function p.New(r,u,v)
 local x=Instance.new(r)
 
 for z,A in next,p.DefaultProperties[r]or{}do
-x[z]=A
+
+if not u or u[z]==nil then x[z]=A end
 end
 
 for z,A in next,u or{}do
@@ -25740,70 +25744,20 @@ end
 end
 
 function p.GetElementPosition(v,x,z,A)
-if type(z)~="number"or z~=math.floor(z)then
-return nil,1
+if type(z)~="number"or z~=math.floor(z)then return nil,1 end
+if z<1 or z>#x then return nil,2 end
+local function delimiter(B)
+if not B then return true end
+local C=B.__type
+return C=="Divider"or C=="Space"or C=="Section"
 end
-
-
-
-
-
-
-local B=#x
-
-
-if B==0 or z<1 or z>B then
-return nil,2
-end
-
-local function isDelimiter(C)
-if C==nil then
-return true
-end
-local F=C.__type
-return F=="Divider"or F=="Space"or F=="Section"
-end
-
-if isDelimiter(x[z])then
-return nil,3
-end
-
-local function calculate(C,F)
-if F==1 then
-return"Squircle"
-end
-if C==1 then
-return A and"SquircleH-TL-TR"or"Squircle-TL-TR"
-end
-if C==F then
-return A and"SquircleH-BL-BR"or"Squircle-BL-BR"
-end
+if delimiter(x[z])then return nil,3 end
+local B=delimiter(x[z-1])
+local C=delimiter(x[z+1])
+if B and C then return"Squircle"end
+if B then return A and"SquircleH-TL-TR"or"Squircle-TL-TR"end
+if C then return A and"SquircleH-BL-BR"or"Squircle-BL-BR"end
 return"Square"
-end
-
-local C=1
-local F=0
-
-for G=1,B do
-local H=x[G]
-if isDelimiter(H)then
-if z>=C and z<=G-1 then
-local J=z-C+1
-return calculate(J,F)
-end
-C=G+1
-F=0
-else
-F=F+1
-end
-end
-
-if z>=C and z<=B then
-local G=z-C+1
-return calculate(G,F)
-end
-
-return nil,4
 end
 
 return p end function a.k():typeof(__modImpl())local b=a.cache.k if not b then b={c=__modImpl()}a.cache.k=b end return b.c end end do local function __modImpl()
@@ -26764,7 +26718,7 @@ New=a.r().New
 return[[
 {
   "name": "nimbus-ui",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "main": "./NimbusUI.lua",
   "repository": "https://github.com/n0namevnnek-web/NimbusUI",
   "author": "Footagesus",
@@ -36350,7 +36304,7 @@ ap.Elements[at.Index]=av
 end
 
 if ak.NewElements then
-aa:UpdateAllElementShapes(aa)
+aa:UpdateAllElementShapes(aa,math.max(1,at.Index-1),at.Index)
 end
 
 if am then
@@ -36359,26 +36313,28 @@ end
 return av
 end
 end
-function aa.UpdateAllElementShapes(aq,ar)
-for as,at in next,ar.Elements do
-local au
-for av,aw in pairs(at)do
-if typeof(aw)=="table"and av:match"Frame$"then
-au=aw
+function aa.UpdateAllElementShapes(aq,ar,as,at)
+for au=as or 1,at or#ar.Elements do
+local av=ar.Elements[au]
+if not av then continue end
+local aw
+for ax,ay in pairs(av)do
+if typeof(ay)=="table"and ax:match"Frame$"then
+aw=ay
 break
 end
 end
 
-if not au and at.UpdateShape then
-au=at
+if not aw and av.UpdateShape then
+aw=av
 end
 
-if au then
+if aw then
 
-au.Index=as
-if au.UpdateShape then
+aw.Index=au
+if aw.UpdateShape then
 
-au.UpdateShape(ar)
+aw.UpdateShape(ar)
 end
 end
 end
@@ -37161,22 +37117,30 @@ aw.Parent=au.Content
 return al.New(aw,ap)
 end
 
-function ar.Open(av)
+local av,aw=false
+local function stopSizeTween()
+if aw then aw:Cancel();aw=nil end
+end
+function ar.Open(ax)
 if ar.Expandable then
 ar.Opened=true
-ak(au,0.33,{
+stopSizeTween()
+aw=ak(au,0.33,{
 Size=UDim2.new(1,0,0,ar.HeaderSize+(au.Content.AbsoluteSize.Y/ap))
-},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+aw:Play()
 
 ak(at.ImageLabel,0.1,{Rotation=180},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
 end
 end
-function ar.Close(av)
+function ar.Close(ax)
 if ar.Expandable then
 ar.Opened=false
-ak(au,0.26,{
+stopSizeTween()
+aw=ak(au,0.26,{
 Size=UDim2.new(1,0,0,ar.HeaderSize)
-},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+aw:Play()
 ak(at.ImageLabel,0.1,{Rotation=0},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
 end
 end
@@ -37192,9 +37156,15 @@ end
 end)
 
 af.AddSignal(au.Content.UIListLayout:GetPropertyChangedSignal"AbsoluteContentSize",function()
-if ar.Opened then
-ar:Open()
-end
+if not ar.Opened or av then return end
+av=true
+task.defer(function()
+av=false
+if not ar.Opened or not au.Parent then return end
+local ax=UDim2.new(1,0,0,ar.HeaderSize+(au.Content.AbsoluteSize.Y/ap))
+stopSizeTween()
+if au.Size~=ax then au.Size=ax end
+end)
 end)
 
 if ar.Opened then
