@@ -581,67 +581,45 @@ function TabModule:OnChange(func)
 	TabModule.OnChangeFunc = func
 end
 
+-- Only the previous and next tabs change when navigating. Moving a full
+-- scrolling container every frame forces layout work for every control.
+local function paintTab(tab, selected)
+    if not tab or tab.Locked then return end
+    local function paint(object, tags)
+        Creator.AddThemeObject(object, tags, true)
+        Creator.UpdateTheme(object, false)
+    end
+    paint(tab.UIElements.Main, selected and {
+        ImageColor3 = "TabBackgroundActive", ImageTransparency = "TabBackgroundActiveTransparency",
+    } or { ImageColor3 = "TabBackground", ImageTransparency = "TabBorderTransparency" })
+    if tab.Border then
+        paint(tab.UIElements.Main.Outline, { ImageTransparency = selected and "TabBorderTransparencyActive" or "TabBorderTransparency" })
+    end
+    paint(tab.UIElements.Main.Frame.TextLabel, { TextTransparency = selected and "TabTextTransparencyActive" or "TabTextTransparency" })
+    if tab.UIElements.Icon and not tab.IconColor then
+        paint(tab.UIElements.Icon.ImageLabel, { ImageTransparency = selected and "TabIconTransparencyActive" or "TabIconTransparency" })
+    end
+    tab.Selected = selected
+end
+
 function TabModule:SelectTab(TabIndex)
-	if not TabModule.Tabs[TabIndex].Locked then
-		TabModule.SelectedTab = TabIndex
-
-		for _, TabObject in next, TabModule.Tabs do
-			if not TabObject.Locked then
-				Creator.SetThemeTag(TabObject.UIElements.Main, {
-					ImageTransparency = "TabBorderTransparency",
-				}, 0.15)
-				if TabObject.Border then
-					Creator.SetThemeTag(TabObject.UIElements.Main.Outline, {
-						ImageTransparency = "TabBorderTransparency",
-					}, 0.15)
-				end
-				Creator.SetThemeTag(TabObject.UIElements.Main.Frame.TextLabel, {
-					TextTransparency = "TabTextTransparency",
-				}, 0.15)
-				if TabObject.UIElements.Icon and not TabObject.IconColor then
-					Creator.SetThemeTag(TabObject.UIElements.Icon.ImageLabel, {
-						ImageTransparency = "TabIconTransparency",
-					}, 0.15)
-				end
-				TabObject.Selected = false
-			end
-		end
-		Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Main, {
-			ImageColor3 = "TabBackgroundActive",
-			ImageTransparency = "TabBackgroundActiveTransparency",
-		}, 0.15)
-		if TabModule.Tabs[TabIndex].Border then
-			Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Main.Outline, {
-				ImageTransparency = "TabBorderTransparencyActive",
-			}, 0.15)
-		end
-		Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Main.Frame.TextLabel, {
-			TextTransparency = "TabTextTransparencyActive",
-		}, 0.15)
-		if TabModule.Tabs[TabIndex].UIElements.Icon and not TabModule.Tabs[TabIndex].IconColor then
-			Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Icon.ImageLabel, {
-				ImageTransparency = "TabIconTransparencyActive",
-			}, 0.15)
-		end
-		TabModule.Tabs[TabIndex].Selected = true
-
-		task.spawn(function()
-			for _, ContainerObject in next, TabModule.Containers do
-				ContainerObject.AnchorPoint = Vector2.new(0, 0.05)
-				ContainerObject.Visible = false
-			end
-			TabModule.Containers[TabIndex].Visible = true
-			local TweenService = game:GetService("TweenService")
-
-			local tweenInfo = TweenInfo.new(0.15, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-			local tween = TweenService:Create(TabModule.Containers[TabIndex], tweenInfo, {
-				AnchorPoint = Vector2.new(0, 0),
-			})
-			tween:Play()
-		end)
-
-		TabModule.OnChangeFunc(TabIndex)
-	end
+    local nextTab = TabModule.Tabs[TabIndex]
+    if not nextTab or nextTab.Locked then return end
+    local previous = TabModule.SelectedTab
+    if previous == TabIndex then return end
+    if previous then
+        paintTab(TabModule.Tabs[previous], false)
+        local oldContainer = TabModule.Containers[previous]
+        if oldContainer then oldContainer.Visible = false end
+    end
+    TabModule.SelectedTab = TabIndex
+    paintTab(nextTab, true)
+    local container = TabModule.Containers[TabIndex]
+    if container then
+        container.AnchorPoint = Vector2.new(0, 0)
+        container.Visible = true
+    end
+    TabModule.OnChangeFunc(TabIndex)
 end
 
 return TabModule

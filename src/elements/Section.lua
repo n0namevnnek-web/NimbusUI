@@ -340,12 +340,17 @@ function Element:New(Config)
 		end
 	end)
 
+	local pendingLayout = false
 	Creator.AddSignal(Main.Outline.Content.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
-		if Section.Opened then
-			Section:Open(true)
-		else
-			Section:Close(true)
-		end
+		if pendingLayout or not Section.Expandable or not Section.Opened then return end
+		pendingLayout = true
+		task.defer(function()
+			pendingLayout = false
+			if not Main.Parent or not Section.Opened then return end
+			local height = (Main.Outline.Top.AbsoluteSize.Y + Main.Outline.Content.AbsoluteSize.Y) / Config.UIScale + 10
+			local size = UDim2.new(Main.Size.X.Scale, Main.Size.X.Offset, 0, height)
+			if Main.Size ~= size then Main.Size = size end
+		end)
 	end)
 
 	task.defer(function()

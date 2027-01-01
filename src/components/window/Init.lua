@@ -2118,11 +2118,11 @@ return function(Config)
 					math.clamp(newSize.Y.Offset, Window.MinSize.Y, Window.MaxSize.Y)
 				)
 
-				Tween(Window.UIElements.Main, 0.08, {
-					Size = newSize,
-				}, Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
-
-				Window.Size = newSize
+				-- Resize directly while dragging; do not queue a tween per pointer event.
+				if Window.Size ~= newSize then
+					Window.Size = newSize
+					Window.UIElements.Main.Size = newSize
+				end
 			end
 		end
 	end)

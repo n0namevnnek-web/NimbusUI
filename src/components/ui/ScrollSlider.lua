@@ -40,25 +40,28 @@ function ScrollSlider.New(ScrollingFrame, Parent, Window, Thickness, WindUI)
 	local isDragging = false
 	local connectionMove, connectionEnd
 
+	local lastCanvas, lastWindow, lastPosition
 	local function UpdateVisuals()
 		local canvasY = ScrollingFrame.AbsoluteCanvasSize.Y
 		local windowY = ScrollingFrame.AbsoluteWindowSize.Y
 
+		local position = ScrollingFrame.CanvasPosition.Y
+		if canvasY == lastCanvas and windowY == lastWindow and position == lastPosition then return end
+		local resized = canvasY ~= lastCanvas or windowY ~= lastWindow
+		lastCanvas, lastWindow, lastPosition = canvasY, windowY, position
 		if canvasY <= windowY then
-			Thumb.Visible = false
+			if Thumb.Visible then Thumb.Visible = false end
 			return
 		end
-
-		Thumb.Visible = true
-
+		if not Thumb.Visible then Thumb.Visible = true end
 		local sizeRatio = math.clamp(windowY / canvasY, 0.05, 1)
-		Thumb.Size = UDim2.new(1, 0, sizeRatio, 0)
+		if resized then Thumb.Size = UDim2.new(1, 0, sizeRatio, 0) end
 
 		local maxScroll = canvasY - windowY
 		local maxThumbScale = 1 - sizeRatio
 
 		if maxScroll > 0 then
-			local scrollRatio = ScrollingFrame.CanvasPosition.Y / maxScroll
+			local scrollRatio = position / maxScroll
 			Thumb.Position = UDim2.new(0, 0, math.clamp(scrollRatio * maxThumbScale, 0, maxThumbScale), 0)
 		else
 			Thumb.Position = UDim2.new(0, 0, 0, 0)

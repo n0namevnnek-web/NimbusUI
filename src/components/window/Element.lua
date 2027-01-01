@@ -261,6 +261,7 @@ return function(Config)
 		local Tag = TagModule:New(TagConfig, Element.UIElements.Container.TitleFrame.TitleFrame.ScrollingFrame)
 	end
 
+	if next(Config.Tags or {}) then
 	Creator.AddSignal(
 		Element.UIElements.Container.TitleFrame.TitleFrame.ScrollingFrame.UIListLayout:GetPropertyChangedSignal(
 			"AbsoluteContentSize"
@@ -275,6 +276,8 @@ return function(Config)
 			)
 		end
 	)
+
+	end
 
 	-- print(Config.Tab.Elements)
 	-- print(Config.Index)
@@ -355,7 +358,9 @@ return function(Config)
 		}),
 	}, nil, true)
 
-	local HoverOutline, HoverOutlineTable = NewRoundFrame(Element.UICorner, "Squircle-Outline", {
+	local HoverOutline, HoverOutlineTable, Hover, HoverTable
+	if Element.Hover then
+	HoverOutline, HoverOutlineTable = NewRoundFrame(Element.UICorner, "Squircle-Outline", {
 		Size = UDim2.new(1, 0, 1, 0),
 		ImageTransparency = 1, -- 0.25
 		Visible = false,
@@ -388,7 +393,7 @@ return function(Config)
 		}),
 	}, nil, true)
 
-	local Hover, HoverTable = NewRoundFrame(Element.UICorner, "Squircle", {
+	Hover, HoverTable = NewRoundFrame(Element.UICorner, "Squircle", {
 		Size = UDim2.new(1, 0, 1, 0),
 		ImageTransparency = 1, -- 0.88
 		Active = false,
@@ -419,6 +424,8 @@ return function(Config)
 			Padding = UDim.new(0, 8),
 		}),
 	}, nil, true)
+
+	end
 
 	local Main, MainTable = NewRoundFrame(Element.UICorner, "Squircle", {
 		Size = UDim2.new(1, 0, 0, 0),
@@ -452,6 +459,7 @@ return function(Config)
 	Element.UIElements.Locked = Locked
 
 	if Element.Hover then
+        local lastHoverOffset
         Creator.AddSignal(Main.MouseEnter, function()
             if not CanHover then return end
             Hovering = true
@@ -460,12 +468,18 @@ return function(Config)
         end)
         Creator.AddSignal(Main.MouseMoved, function(x, y)
             if not Hovering or Main.AbsoluteSize.X <= 0 then return end
-            local offset = Vector2.new(((x - Main.AbsolutePosition.X) / Main.AbsoluteSize.X) - 0.5, 0)
+            local xOffset = ((x - Main.AbsolutePosition.X) / Main.AbsoluteSize.X) - 0.5
+            -- Quantize the hover highlight so tiny pointer movements do not invalidate GUI rendering.
+            xOffset = math.round(xOffset * 24) / 24
+            if xOffset == lastHoverOffset then return end
+            lastHoverOffset = xOffset
+            local offset = Vector2.new(xOffset, 0)
             Hover.HoverGradient.Offset = offset
             HoverOutline.HoverGradient.Offset = offset
         end)
         Creator.AddSignal(Main.MouseLeave, function()
             Hovering = false
+            lastHoverOffset = nil
             if not CanHover then return end
             Tween(Hover, 0.12, { ImageTransparency = 1 }):Play()
             Tween(HoverOutline, 0.12, { ImageTransparency = 1 }):Play()
@@ -701,7 +715,7 @@ return function(Config)
 				LockedTable:SetType(newShape)
 				HighlightTable:SetType(newShape)
 				--HighlightOutlineTable:SetType(newShape .. "-Outline")
-				HoverTable:SetType(newShape)
+				if HoverTable then HoverTable:SetType(newShape) end
 				--HoverOutlineTable:SetType(newShape .. "-Outline")
 			end
 		end

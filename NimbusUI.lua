@@ -4224,7 +4224,7 @@ New=a.m().New
 return[[
 {
   "name": "nimbus-ui",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "main": "./NimbusUI.lua",
   "repository": "https://github.com/n0namevnnek-web/NimbusUI",
   "author": "Footagesus",
@@ -6267,26 +6267,29 @@ local an=ad:GenerateUniqueID()
 local ao=false
 local ap,aq
 
+local ar,as,at
 local function UpdateVisuals()
-local ar=af.AbsoluteCanvasSize.Y
-local as=af.AbsoluteWindowSize.Y
+local au=af.AbsoluteCanvasSize.Y
+local av=af.AbsoluteWindowSize.Y
 
-if ar<=as then
-al.Visible=false
+local aw=af.CanvasPosition.Y
+if au==ar and av==as and aw==at then return end
+local ax=au~=ar or av~=as
+ar,as,at=au,av,aw
+if au<=av then
+if al.Visible then al.Visible=false end
 return
 end
+if not al.Visible then al.Visible=true end
+local ay=math.clamp(av/au,0.05,1)
+if ax then al.Size=UDim2.new(1,0,ay,0)end
 
-al.Visible=true
+local az=au-av
+local aA=1-ay
 
-local at=math.clamp(as/ar,0.05,1)
-al.Size=UDim2.new(1,0,at,0)
-
-local au=ar-as
-local av=1-at
-
-if au>0 then
-local aw=af.CanvasPosition.Y/au
-al.Position=UDim2.new(0,0,math.clamp(aw*av,0,av),0)
+if az>0 then
+local aB=aw/az
+al.Position=UDim2.new(0,0,math.clamp(aB*aA,0,aA),0)
 else
 al.Position=UDim2.new(0,0,0,0)
 end
@@ -6306,10 +6309,10 @@ aq:Disconnect()
 end
 end
 
-ad.AddSignal(am.InputBegan,function(ar)
+ad.AddSignal(am.InputBegan,function(au)
 if
-ar.UserInputType~=Enum.UserInputType.MouseButton1
-and ar.UserInputType~=Enum.UserInputType.Touch
+au.UserInputType~=Enum.UserInputType.MouseButton1
+and au.UserInputType~=Enum.UserInputType.Touch
 then
 return
 end
@@ -6325,33 +6328,33 @@ aj.CurrentInput=an
 ao=true
 af.ScrollingEnabled=false
 
-local as=ar.Position.Y
-local at=af.CanvasPosition.Y
+local av=au.Position.Y
+local aw=af.CanvasPosition.Y
 
-ap=ac.InputChanged:Connect(function(au)
+ap=ac.InputChanged:Connect(function(ax)
 if
-au.UserInputType==Enum.UserInputType.MouseMovement
-or au.UserInputType==Enum.UserInputType.Touch
+ax.UserInputType==Enum.UserInputType.MouseMovement
+or ax.UserInputType==Enum.UserInputType.Touch
 then
-local av=au.Position.Y-as
+local ay=ax.Position.Y-av
 
-local aw=af.AbsoluteCanvasSize.Y
-local ax=af.AbsoluteWindowSize.Y
-local ay=math.max(aw-ax,0)
+local az=af.AbsoluteCanvasSize.Y
+local aA=af.AbsoluteWindowSize.Y
+local aB=math.max(az-aA,0)
 
-local az=ak.AbsoluteSize.Y
-local aA=al.AbsoluteSize.Y
-local aB=math.max(az-aA,1)
+local b=ak.AbsoluteSize.Y
+local d=al.AbsoluteSize.Y
+local f=math.max(b-d,1)
 
-local b=av*(ay/aB)
+local g=ay*(aB/f)
 
 af.CanvasPosition=
-Vector2.new(af.CanvasPosition.X,math.clamp(at+b,0,ay))
+Vector2.new(af.CanvasPosition.X,math.clamp(aw+g,0,aB))
 end
 end)
 
-aq=ac.InputEnded:Connect(function(au)
-if au.UserInputType==ar.UserInputType then
+aq=ac.InputEnded:Connect(function(ax)
+if ax.UserInputType==au.UserInputType then
 if aj.CurrentInput and aj.CurrentInput~=an then
 return
 end
@@ -7819,6 +7822,7 @@ end
 af:New(au,ah.UIElements.Container.TitleFrame.TitleFrame.ScrollingFrame)
 end
 
+if next(ag.Tags or{})then
 aa.AddSignal(
 ah.UIElements.Container.TitleFrame.TitleFrame.ScrollingFrame.UIListLayout:GetPropertyChangedSignal
 "AbsoluteContentSize"
@@ -7833,6 +7837,8 @@ ah.UIElements.Container.TitleFrame.TitleFrame.ScrollingFrame.UIListLayout.Absolu
 )
 end
 )
+
+end
 
 
 
@@ -7911,9 +7917,11 @@ VerticalAlignment="Center",
 HorizontalAlignment="Center",
 Padding=UDim.new(0,8),
 }),
-},nil,true)local
+},nil,true)
 
-aB=ac(ah.UICorner,"Squircle-Outline",{
+local aB,b,d,f
+if ah.Hover then
+aB,b=ac(ah.UICorner,"Squircle-Outline",{
 Size=UDim2.new(1,0,1,0),
 ImageTransparency=1,
 Visible=false,
@@ -7946,7 +7954,7 @@ NumberSequenceKeypoint.new(1,1),
 }),
 },nil,true)
 
-local b,d=ac(ah.UICorner,"Squircle",{
+d,f=ac(ah.UICorner,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ImageTransparency=1,
 Active=false,
@@ -7978,7 +7986,9 @@ Padding=UDim.new(0,8),
 }),
 },nil,true)
 
-local f,g=ac(ah.UICorner,"Squircle",{
+end
+
+local g,h=ac(ah.UICorner,"Squircle",{
 Size=UDim2.new(1,0,0,0),
 AutomaticSize="Y",
 ImageTransparency=ah.Color and 0.05 or(not ag.Window.NewElements and 0.93 or nil),
@@ -8006,48 +8016,55 @@ PaddingBottom=UDim.new(0,ah.UIPadding),
 }),
 },true,true)
 
-ah.UIElements.Main=f
+ah.UIElements.Main=g
 ah.UIElements.Locked=aw
 
 if ah.Hover then
-aa.AddSignal(f.MouseEnter,function()
+local i
+aa.AddSignal(g.MouseEnter,function()
 if not am then return end
 an=true
-ad(b,0.12,{ImageTransparency=0.9}):Play()
+ad(d,0.12,{ImageTransparency=0.9}):Play()
 ad(aB,0.12,{ImageTransparency=0.8}):Play()
 end)
-aa.AddSignal(f.MouseMoved,function(h,i)
-if not an or f.AbsoluteSize.X<=0 then return end
-local l=Vector2.new(((h-f.AbsolutePosition.X)/f.AbsoluteSize.X)-0.5,0)
-b.HoverGradient.Offset=l
-aB.HoverGradient.Offset=l
+aa.AddSignal(g.MouseMoved,function(l,m)
+if not an or g.AbsoluteSize.X<=0 then return end
+local p=((l-g.AbsolutePosition.X)/g.AbsoluteSize.X)-0.5
+
+p=math.round(p*24)/24
+if p==i then return end
+i=p
+local r=Vector2.new(p,0)
+d.HoverGradient.Offset=r
+aB.HoverGradient.Offset=r
 end)
-aa.AddSignal(f.MouseLeave,function()
+aa.AddSignal(g.MouseLeave,function()
 an=false
+i=nil
 if not am then return end
-ad(b,0.12,{ImageTransparency=1}):Play()
+ad(d,0.12,{ImageTransparency=1}):Play()
 ad(aB,0.12,{ImageTransparency=1}):Play()
 end)
 end
 
-function ah.SetTitle(h,i)
-ah.Title=i
-ar.Text=i
+function ah.SetTitle(i,l)
+ah.Title=l
+ar.Text=l
 end
 
-function ah.SetDesc(h,i)
-ah.Desc=i
-as.Text=i or""
-if not i then
+function ah.SetDesc(i,l)
+ah.Desc=l
+as.Text=l or""
+if not l then
 as.Visible=false
 elseif not as.Visible then
 as.Visible=true
 end
 end
 
-function ah.Colorize(h,i,l)
+function ah.Colorize(i,l,m)
 if ah.Color then
-i[l]=typeof(ah.Color)=="string"
+l[m]=typeof(ah.Color)=="string"
 and GetTextColorForHSB(Color3.fromHex(aa.Colors[ah.Color]))
 or typeof(ah.Color)=="Color3"and GetTextColorForHSB(ah.Color)
 or nil
@@ -8073,18 +8090,18 @@ end
 
 
 
-function ah.SetThumbnail(h,i,l)
-ah.Thumbnail=i
-if l then
-ah.ThumbnailSize=l
-al=l
+function ah.SetThumbnail(i,l,m)
+ah.Thumbnail=l
+if m then
+ah.ThumbnailSize=m
+al=m
 end
 
 if ap then
-if i then
+if l then
 ap:Destroy()
 ap=aa.Image(
-i,
+l,
 ah.Title,
 ah.UICorner-3,
 ag.Window.Folder,
@@ -8095,8 +8112,8 @@ ah.IconThemed
 if ap then
 ap.Size=UDim2.new(1,0,0,al)
 ap.Parent=ah.UIElements.Container
-local m=ah.UIElements.Container:FindFirstChild"UIListLayout"
-if m then
+local p=ah.UIElements.Container:FindFirstChild"UIListLayout"
+if p then
 ap.LayoutOrder=-1
 end
 end
@@ -8104,9 +8121,9 @@ else
 ap.Visible=false
 end
 else
-if i then
+if l then
 ap=aa.Image(
-i,
+l,
 ah.Title,
 ah.UICorner-3,
 ag.Window.Folder,
@@ -8117,8 +8134,8 @@ ah.IconThemed
 if ap then
 ap.Size=UDim2.new(1,0,0,al)
 ap.Parent=ah.UIElements.Container
-local m=ah.UIElements.Container:FindFirstChild"UIListLayout"
-if m then
+local p=ah.UIElements.Container:FindFirstChild"UIListLayout"
+if p then
 ap.LayoutOrder=-1
 end
 end
@@ -8126,22 +8143,22 @@ end
 end
 end
 
-function ah.SetImage(h,i,l)
-ah.Image=i
-if l then
-ah.ImageSize=l
-ak=l
+function ah.SetImage(i,l,m)
+ah.Image=l
+if m then
+ah.ImageSize=m
+ak=m
 end
 
-if i then
-local m=aq and aq.Parent or ah.UIElements.Container.TitleFrame
+if l then
+local p=aq and aq.Parent or ah.UIElements.Container.TitleFrame
 if aq then
 aq:Destroy()
 end
 
 aq=aa.Image(
-i,
-i,
+l,
+l,
 ah.UICorner-3,
 ag.Window.Folder,
 "Image",
@@ -8156,7 +8173,7 @@ aq.ImageLabel.ImageColor3=GetTextColorForHSB(ah.Color)
 end
 
 aq.Visible=true
-aq.Parent=m
+aq.Parent=p
 aq.LayoutOrder=-99
 
 aq.Size=UDim2.new(0,ak,0,ak)
@@ -8172,25 +8189,25 @@ end
 ah.UIElements.Container.TitleFrame.TitleFrame.Size=UDim2.new(1,-ao,1,0)
 end
 
-function ah.Destroy(h)
-f:Destroy()
+function ah.Destroy(i)
+g:Destroy()
 end
 
-function ah.Lock(h,i)
+function ah.Lock(i,l)
 am=false
 aw.Active=true
 aw.Visible=true
-au.Text=i or(ag.Window and ag.Window.LockedTitle)or"Locked"
+au.Text=l or(ag.Window and ag.Window.LockedTitle)or"Locked"
 end
 
-function ah.Unlock(h)
+function ah.Unlock(i)
 am=true
 aw.Active=false
 aw.Visible=false
 end
 
-function ah.Highlight(h)
-local i=ab("UIGradient",{
+function ah.Highlight(i)
+local l=ab("UIGradient",{
 Color=ColorSequence.new{
 ColorSequenceKeypoint.new(0,Color3.new(1,1,1)),
 ColorSequenceKeypoint.new(0.5,Color3.new(1,1,1)),
@@ -8208,7 +8225,7 @@ Offset=Vector2.new(-1,0),
 Parent=ay,
 })
 
-local l=ab("UIGradient",{
+local m=ab("UIGradient",{
 Color=ColorSequence.new{
 ColorSequenceKeypoint.new(0,Color3.new(1,1,1)),
 ColorSequenceKeypoint.new(0.5,Color3.new(1,1,1)),
@@ -8229,11 +8246,11 @@ Parent=az,
 ay.ImageTransparency=0.65
 az.ImageTransparency=0.88
 
-ad(i,0.75,{
+ad(l,0.75,{
 Offset=Vector2.new(1,0),
 }):Play()
 
-ad(l,0.75,{
+ad(m,0.75,{
 Offset=Vector2.new(1,0),
 }):Play()
 
@@ -8241,25 +8258,25 @@ task.spawn(function()
 task.wait(0.75)
 ay.ImageTransparency=1
 az.ImageTransparency=1
-i:Destroy()
 l:Destroy()
+m:Destroy()
 end)
 end
 
-function ah.UpdateShape(h)
+function ah.UpdateShape(i)
 if ag.Window.NewElements then
-local i=aa:GetElementPosition(
-h.Elements,
+local l=aa:GetElementPosition(
+i.Elements,
 ah.Index,
 ag.ParentConfig.ParentTable.__type=="HStack"or ag.ParentConfig.ParentTable.__type=="Group"
 )
 
-if i and f then
-g:SetType(i)
-ax:SetType(i)
-aA:SetType(i)
+if l and g then
+h:SetType(l)
+ax:SetType(l)
+aA:SetType(l)
 
-d:SetType(i)
+if f then f:SetType(l)end
 
 end
 end
@@ -13060,12 +13077,17 @@ end
 end
 end)
 
+local av=false
 aa.AddSignal(at.Outline.Content.UIListLayout:GetPropertyChangedSignal"AbsoluteContentSize",function()
-if an.Opened then
-an:Open(true)
-else
-an:Close(true)
-end
+if av or not an.Expandable or not an.Opened then return end
+av=true
+task.defer(function()
+av=false
+if not at.Parent or not an.Opened then return end
+local aw=(at.Outline.Top.AbsoluteSize.Y+at.Outline.Content.AbsoluteSize.Y)/am.UIScale+10
+local ax=UDim2.new(at.Size.X.Scale,at.Size.X.Offset,0,aw)
+if at.Size~=ax then at.Size=ax end
+end)
 end)
 
 task.defer(function()
@@ -14431,67 +14453,45 @@ function ao.OnChange(ap,aq)
 ao.OnChangeFunc=aq
 end
 
+
+
+local function paintTab(ap,aq)
+if not ap or ap.Locked then return end
+local function paint(ar,as)
+ak.AddThemeObject(ar,as,true)
+ak.UpdateTheme(ar,false)
+end
+paint(ap.UIElements.Main,aq and{
+ImageColor3="TabBackgroundActive",ImageTransparency="TabBackgroundActiveTransparency",
+}or{ImageColor3="TabBackground",ImageTransparency="TabBorderTransparency"})
+if ap.Border then
+paint(ap.UIElements.Main.Outline,{ImageTransparency=aq and"TabBorderTransparencyActive"or"TabBorderTransparency"})
+end
+paint(ap.UIElements.Main.Frame.TextLabel,{TextTransparency=aq and"TabTextTransparencyActive"or"TabTextTransparency"})
+if ap.UIElements.Icon and not ap.IconColor then
+paint(ap.UIElements.Icon.ImageLabel,{ImageTransparency=aq and"TabIconTransparencyActive"or"TabIconTransparency"})
+end
+ap.Selected=aq
+end
+
 function ao.SelectTab(ap,aq)
-if not ao.Tabs[aq].Locked then
+local ar=ao.Tabs[aq]
+if not ar or ar.Locked then return end
+local as=ao.SelectedTab
+if as==aq then return end
+if as then
+paintTab(ao.Tabs[as],false)
+local at=ao.Containers[as]
+if at then at.Visible=false end
+end
 ao.SelectedTab=aq
-
-for ar,as in next,ao.Tabs do
-if not as.Locked then
-ak.SetThemeTag(as.UIElements.Main,{
-ImageTransparency="TabBorderTransparency",
-},0.15)
-if as.Border then
-ak.SetThemeTag(as.UIElements.Main.Outline,{
-ImageTransparency="TabBorderTransparency",
-},0.15)
+paintTab(ar,true)
+local at=ao.Containers[aq]
+if at then
+at.AnchorPoint=Vector2.new(0,0)
+at.Visible=true
 end
-ak.SetThemeTag(as.UIElements.Main.Frame.TextLabel,{
-TextTransparency="TabTextTransparency",
-},0.15)
-if as.UIElements.Icon and not as.IconColor then
-ak.SetThemeTag(as.UIElements.Icon.ImageLabel,{
-ImageTransparency="TabIconTransparency",
-},0.15)
-end
-as.Selected=false
-end
-end
-ak.SetThemeTag(ao.Tabs[aq].UIElements.Main,{
-ImageColor3="TabBackgroundActive",
-ImageTransparency="TabBackgroundActiveTransparency",
-},0.15)
-if ao.Tabs[aq].Border then
-ak.SetThemeTag(ao.Tabs[aq].UIElements.Main.Outline,{
-ImageTransparency="TabBorderTransparencyActive",
-},0.15)
-end
-ak.SetThemeTag(ao.Tabs[aq].UIElements.Main.Frame.TextLabel,{
-TextTransparency="TabTextTransparencyActive",
-},0.15)
-if ao.Tabs[aq].UIElements.Icon and not ao.Tabs[aq].IconColor then
-ak.SetThemeTag(ao.Tabs[aq].UIElements.Icon.ImageLabel,{
-ImageTransparency="TabIconTransparencyActive",
-},0.15)
-end
-ao.Tabs[aq].Selected=true
-
-task.spawn(function()
-for ar,as in next,ao.Containers do
-as.AnchorPoint=Vector2.new(0,0.05)
-as.Visible=false
-end
-ao.Containers[aq].Visible=true
-local ar=game:GetService"TweenService"
-
-local as=TweenInfo.new(0.15,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
-local at=ar:Create(ao.Containers[aq],as,{
-AnchorPoint=Vector2.new(0,0),
-})
-at:Play()
-end)
-
 ao.OnChangeFunc(aq)
-end
 end
 
 return ao end function a.ah():typeof(__modImpl())local aa=a.cache.ah if not aa then aa={c=__modImpl()}a.cache.ah=aa end return aa.c end end do local function __modImpl()
@@ -17689,11 +17689,11 @@ O.Y.Scale,
 math.clamp(O.Y.Offset,aw.MinSize.Y,aw.MaxSize.Y)
 )
 
-ap(aw.UIElements.Main,0.08,{
-Size=O,
-},Enum.EasingStyle.Quad,Enum.EasingDirection.Out):Play()
 
+if aw.Size~=O then
 aw.Size=O
+aw.UIElements.Main.Size=O
+end
 end
 end
 end)
