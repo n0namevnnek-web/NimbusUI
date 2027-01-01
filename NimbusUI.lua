@@ -4224,7 +4224,7 @@ New=a.m().New
 return[[
 {
   "name": "nimbus-ui",
-  "version": "1.2.8",
+  "version": "1.2.9",
   "main": "./NimbusUI.lua",
   "repository": "https://github.com/n0namevnnek-web/NimbusUI",
   "author": "Footagesus",
@@ -14704,6 +14704,7 @@ return make("TextLabel",{
 Text=ak,Size=al,Position=am,BackgroundTransparency=1,
 FontFace=Font.new(aa.Font,ao and Enum.FontWeight.SemiBold or Enum.FontWeight.Regular),
 TextSize=an,TextColor3=color(ao and 240 or 168),
+ThemeTag={TextColor3=ao and"ElementTitle"or"ElementDesc"},
 TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=1003,
 },ai)
 end
@@ -14711,6 +14712,7 @@ local function button(ai,ak,al,am,an)
 local ao=make("TextButton",{
 Text=ak,Size=al,Position=am,BackgroundColor3=color(42),TextColor3=color(235),
 FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),TextSize=12,ZIndex=1004,
+ThemeTag={BackgroundColor3="ElementBackground",TextColor3="ElementTitle"},
 },ai)
 round(ao,7)
 ao.Activated:Connect(an)
@@ -14727,38 +14729,36 @@ local am=ai.UIElements.MainBar
 local an=make("Frame",{
 Name="NimbusActivePage",Position=UDim2.fromOffset(6,6),
 Size=UDim2.new(1,-12,1,-12),
-BackgroundColor3=al.BackgroundColor or color(22),
-BackgroundTransparency=al.BackgroundTransparency==nil and(al.BackgroundColor and 0.35 or 1)
-or math.clamp(al.BackgroundTransparency,0,1),
+BackgroundTransparency=1,
 ZIndex=1000,Visible=false,Active=true,
 },am)
 ak.Overlay=an
 ak.Panel=an
-round(an,10)
-label(an,"Active functions",UDim2.new(1,-150,0,23),UDim2.fromOffset(16,10),16,true)
-ak.Count=label(an,"0 running",UDim2.new(1,-150,0,17),UDim2.fromOffset(16,34),11)
-button(an,"Close",UDim2.fromOffset(62,28),UDim2.new(1,-78,0,15),function()ak:Hide()end)
+label(an,"Active functions",UDim2.new(1,-128,0,25),UDim2.fromOffset(16,10),16,true)
+ak.Count=label(an,"0 running",UDim2.new(1,-128,0,17),UDim2.fromOffset(16,36),11)
+button(an,"Close",UDim2.fromOffset(60,27),UDim2.new(1,-76,0,17),function()ak:Hide()end)
 local ao=make("TextBox",{
-Size=UDim2.new(1,-32,0,38),Position=UDim2.fromOffset(16,57),
+Size=UDim2.new(1,-32,0,36),Position=UDim2.fromOffset(16,62),
 BackgroundColor3=al.FieldColor or color(34),TextColor3=al.TextColor or color(240),PlaceholderColor3=color(145),
 PlaceholderText="Search functions or tabs...",Text="",ClearTextOnFocus=false,
 FontFace=Font.new(aa.Font),TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=1004,
+ThemeTag={BackgroundColor3="WindowSearchBarBackground",TextColor3="Text",PlaceholderColor3="Placeholder"},
 },an)
 round(ao,8)
 make("UIPadding",{PaddingLeft=UDim.new(0,10)},ao)
 ak.Search=ao
 ao:GetPropertyChangedSignal"Text":Connect(function()if an.Visible then ak:Render()end end)
-ak.ActiveFilter=button(an,"Active",UDim2.fromOffset(68,28),UDim2.fromOffset(16,103),function()
+ak.ActiveFilter=button(an,"Active",UDim2.fromOffset(68,28),UDim2.fromOffset(16,109),function()
 ak.ShowAll=false;ak:Render()
 end)
-ak.AllFilter=button(an,"All",UDim2.fromOffset(48,28),UDim2.fromOffset(90,103),function()
+ak.AllFilter=button(an,"All",UDim2.fromOffset(48,28),UDim2.fromOffset(90,109),function()
 ak.ShowAll=true;ak:Render()
 end)
-button(an,"Disable all",UDim2.fromOffset(86,28),UDim2.new(1,-102,0,103),function()
+button(an,"Disable all",UDim2.fromOffset(86,28),UDim2.new(1,-102,0,109),function()
 ai.Activity:DisableAll()
 end)
 ak.List=make("ScrollingFrame",{
-Position=UDim2.fromOffset(16,141),Size=UDim2.new(1,-32,1,-153),
+Position=UDim2.fromOffset(16,151),Size=UDim2.new(1,-32,1,-163),
 BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,
 ScrollBarImageColor3=color(105),CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,
 ZIndex=1001,
@@ -14778,7 +14778,7 @@ end
 end
 ak.ResizeConnection=ak.List:GetPropertyChangedSignal"AbsoluteSize":Connect(function()
 if an.Visible then
-local ap=ak.List.AbsoluteSize.X>=480 and 2 or 1
+local ap=ak.List.AbsoluteSize.X>=560 and 2 or 1
 if ak.Columns~=ap then ak:Render()end
 end
 end)
@@ -14794,7 +14794,7 @@ ai.ActiveFilter.TextColor3=color(ai.ShowAll and 235 or 22)
 ai.AllFilter.BackgroundColor3=color(ai.ShowAll and 215 or 42)
 ai.AllFilter.TextColor3=color(ai.ShowAll and 22 or 235)
 ai.List:ClearAllChildren()
-make("UIListLayout",{Padding=UDim.new(0,9),SortOrder=Enum.SortOrder.LayoutOrder},ai.List)
+make("UIListLayout",{Padding=UDim.new(0,14),SortOrder=Enum.SortOrder.LayoutOrder},ai.List)
 local am,an={},{}
 for ao,ap in ipairs(ak)do
 local aq=tostring(ap.Path or"Main")
@@ -14803,21 +14803,22 @@ if not am[aq]then am[aq]={};table.insert(an,aq)end
 table.insert(am[aq],ap)
 end
 end
-local ao=ai.List.AbsoluteSize.X>=480 and 2 or 1
+local ao=ai.List.AbsoluteSize.X>=560 and 2 or 1
 ai.Columns=ao
 for ap,aq in ipairs(an)do
 local ar=make("Frame",{Size=UDim2.new(1,-5,0,0),AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,LayoutOrder=ap,ZIndex=1002},ai.List)
-make("UIListLayout",{Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},ar)
-local as=label(ar,aq.."  ·  "..#am[aq],UDim2.new(1,0,0,21),UDim2.new(),12,true)
+make("UIListLayout",{Padding=UDim.new(0,7),SortOrder=Enum.SortOrder.LayoutOrder},ar)
+local as=label(ar,aq.."  ·  "..#am[aq],UDim2.new(1,0,0,23),UDim2.new(),12,true)
 as.LayoutOrder=1
 local at=make("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,LayoutOrder=2,ZIndex=1002},ar)
-make("UIGridLayout",{CellSize=UDim2.new(1/ao,ao==2 and-4 or 0,0,42),
-CellPadding=UDim2.fromOffset(7,5),FillDirectionMaxCells=ao,SortOrder=Enum.SortOrder.LayoutOrder},at)
+make("UIGridLayout",{CellSize=UDim2.new(1/ao,ao==2 and-4 or 0,0,46),
+CellPadding=UDim2.fromOffset(8,7),FillDirectionMaxCells=ao,SortOrder=Enum.SortOrder.LayoutOrder},at)
 for au,av in ipairs(am[aq])do
-local aw=make("Frame",{BackgroundColor3=ai.Style.RowColor or color(33),LayoutOrder=au,ZIndex=1003},at)
-round(aw,7)
+local aw=make("Frame",{BackgroundColor3=ai.Style.RowColor or color(33),LayoutOrder=au,ZIndex=1003,
+ThemeTag=ai.Style.RowColor and nil or{BackgroundColor3="ElementBackground",BackgroundTransparency="ElementBackgroundTransparency"}},at)
+round(aw,8)
 local ax=button(aw,tostring(av.Title),UDim2.new(1,-57,1,0),UDim2.new(),function()
 ai:Hide();ai.Window:Open()
 if av.Tab then pcall(function()
@@ -14827,15 +14828,20 @@ end)end
 end)
 ax.BackgroundTransparency=1
 ax.TextXAlignment=Enum.TextXAlignment.Left
+ax.TextSize=12
 make("UIPadding",{PaddingLeft=UDim.new(0,9)},ax)
-local ay=button(aw,"",UDim2.fromOffset(37,20),UDim2.new(1,-45,0.5,-10),function()
+local ay=make("TextButton",{
+Text="",Size=UDim2.fromOffset(39,22),Position=UDim2.new(1,-48,0.5,-11),
+BackgroundColor3=av.Enabled and(ai.Style.SwitchColor or color(225))or color(70),
+ZIndex=1004,
+},aw)
+ay.Activated:Connect(function()
 av.Object:Set(not av.Enabled)
 end)
-ay.BackgroundColor3=av.Enabled and(ai.Style.SwitchColor or color(205))or color(65)
-round(ay,10)
-local az=make("Frame",{Size=UDim2.fromOffset(14,14),Position=UDim2.fromOffset(av.Enabled and 20 or 3,3),
+round(ay,11)
+local az=make("Frame",{Size=UDim2.fromOffset(16,16),Position=UDim2.fromOffset(av.Enabled and 20 or 3,3),
 BackgroundColor3=color(av.Enabled and 35 or 170),ZIndex=1005},ay)
-round(az,7)
+round(az,8)
 end
 end
 if#an==0 then label(ai.List,al~=""and"No matching functions."or"No functions are enabled.",
