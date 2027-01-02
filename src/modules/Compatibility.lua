@@ -210,10 +210,8 @@ function Compat.Window(window, config)
         return selectTab(self, tab)
     end
     function window:SetVisible(visible)
-        if visible then return self:Open() end
-        return self:Close()
+        return self:SetMinimized(not visible)
     end
-    function window:SetMinimized(minimized) return self:SetVisible(not minimized) end
     return window
 end
 

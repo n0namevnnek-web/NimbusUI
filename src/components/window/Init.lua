@@ -1263,9 +1263,7 @@ return function(Config)
 	end)
 
 	Window:CreateTopbarButton("Minimize", "minus", function()
-		if Window.Close then
-			Window:Close()
-		end
+		Window:SetMinimized(true)
 		-- task.spawn(function()
 		--     task.wait(.3)
 		--     if not Window.IsPC and Window.IsOpenButtonEnabled then
@@ -1319,18 +1317,19 @@ return function(Config)
 		end
 	end
 
-	function Window:Open()
+	function Window:Open(visibilityOnly)
 		if Window.Destroyed then
 			return
 		end
 		task.spawn(function()
-			if Window.OnOpenCallback then
+			if not visibilityOnly and Window.OnOpenCallback then
 				task.spawn(function()
 					Creator.SafeCallback(Window.OnOpenCallback)
 				end)
 			end
 
 			Window.Closed = false
+			Window.Minimized = false
 
 			Window.UIElements.Main.Size = UDim2.new(Window.Size.X.Scale, Window.Size.X.Offset, 0, 100)
 
@@ -1415,14 +1414,14 @@ return function(Config)
 			--end)
 		end)
 	end
-	function Window:Close()
+	function Window:Close(visibilityOnly)
 		if Window.Destroyed then
 			return
 		end
 
 		local Close = {}
 
-		if Window.OnCloseCallback then
+		if not visibilityOnly and Window.OnCloseCallback then
 			task.spawn(function()
 				Creator.SafeCallback(Window.OnCloseCallback)
 			end)
@@ -1537,11 +1536,26 @@ return function(Config)
 	function Window:Destroy()
 		return Window:Close():Destroy()
 	end
+	-- Minimizing only hides the interface. Close/Destroy retain their
+	-- lifecycle callbacks for callers that explicitly request them.
+	function Window:SetMinimized(minimized)
+		if Window.Destroyed then return end
+		if minimized then
+			if Window.Closed then return end
+			Window.Minimized = true
+			if Window.CancelToggleInteraction then Window.CancelToggleInteraction() end
+			Window.IsToggleDragging = false
+			Config.WindUI.CurrentInput = nil
+			return Window:Close(true)
+		end
+		if not Window.Closed then return end
+		return Window:Open(true)
+	end
 	function Window:Toggle()
 		if Window.Closed then
-			Window:Open()
+			Window:SetMinimized(false)
 		else
-			Window:Close()
+			Window:SetMinimized(true)
 		end
 	end
 

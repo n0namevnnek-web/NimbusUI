@@ -294,6 +294,17 @@ function Toggle.New(Value, Icon, IconSize, Parent, Callback, NewElement, Config)
 	function Toggle:Animate(input, ToggleObj)
 		if not Config.Window.IsToggleDragging then
 			Config.Window.IsToggleDragging = true
+			local function cancelInteraction()
+				if dragConnection then dragConnection:Disconnect(); dragConnection = nil end
+				if endConnection then endConnection:Disconnect(); endConnection = nil end
+				Config.Window.IsToggleDragging = false
+				Config.WindUI.CurrentInput = nil
+				Config.Window.CancelToggleInteraction = nil
+				Toggle:Set(ToggleObj.Value, false, true, true)
+				ToggleFrame.Frame.Bar.UIScale.Scale = 1
+				ToggleFrame.Frame.Bar.Highlight.BarOverlay.ImageTransparency = 0
+			end
+			Config.Window.CancelToggleInteraction = cancelInteraction
 
 			local startMouseX = input.Position.X
 			local startMouseY = input.Position.Y
@@ -372,6 +383,7 @@ function Toggle.New(Value, Icon, IconSize, Parent, Callback, NewElement, Config)
 				end
 
 				Config.Window.IsToggleDragging = false
+				Config.Window.CancelToggleInteraction = nil
 
 				if dragConnection then
 					dragConnection:Disconnect()

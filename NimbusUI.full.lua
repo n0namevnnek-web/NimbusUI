@@ -26718,7 +26718,7 @@ New=a.r().New
 return[[
 {
   "name": "nimbus-ui",
-  "version": "1.2.10",
+  "version": "1.2.11",
   "main": "./NimbusUI.lua",
   "repository": "https://github.com/n0namevnnek-web/NimbusUI",
   "author": "Footagesus",
@@ -31432,6 +31432,17 @@ end
 function am.Animate(av,aw,ax)
 if not al.Window.IsToggleDragging then
 al.Window.IsToggleDragging=true
+local function cancelInteraction()
+if ar then ar:Disconnect();ar=nil end
+if as then as:Disconnect();as=nil end
+al.Window.IsToggleDragging=false
+al.WindUI.CurrentInput=nil
+al.Window.CancelToggleInteraction=nil
+am:Set(ax.Value,false,true,true)
+aq.Frame.Bar.UIScale.Scale=1
+aq.Frame.Bar.Highlight.BarOverlay.ImageTransparency=0
+end
+al.Window.CancelToggleInteraction=cancelInteraction
 
 local ay=aw.Position.X
 local az=aw.Position.Y
@@ -31510,6 +31521,7 @@ return
 end
 
 al.Window.IsToggleDragging=false
+al.Window.CancelToggleInteraction=nil
 
 if ar then
 ar:Disconnect()
@@ -39350,9 +39362,7 @@ end
 end)
 
 aw:CreateTopbarButton("Minimize","minus",function()
-if aw.Close then
-aw:Close()
-end
+aw:SetMinimized(true)
 
 
 
@@ -39406,18 +39416,19 @@ v.Size=G
 end
 end
 
-function aw.Open(C)
+function aw.Open(C,F)
 if aw.Destroyed then
 return
 end
 task.spawn(function()
-if aw.OnOpenCallback then
+if not F and aw.OnOpenCallback then
 task.spawn(function()
 an.SafeCallback(aw.OnOpenCallback)
 end)
 end
 
 aw.Closed=false
+aw.Minimized=false
 
 aw.UIElements.Main.Size=UDim2.new(aw.Size.X.Scale,aw.Size.X.Offset,0,100)
 
@@ -39502,14 +39513,14 @@ av.WindUI:ToggleAcrylic(true)
 
 end)
 end
-function aw.Close(C)
+function aw.Close(C,F)
 if aw.Destroyed then
 return
 end
 
-local F={}
+local G={}
 
-if aw.OnCloseCallback then
+if not F and aw.OnCloseCallback then
 task.spawn(function()
 an.SafeCallback(aw.OnCloseCallback)
 end)
@@ -39591,7 +39602,7 @@ aw.OpenButtonMain:Visible(true)
 end
 end)
 
-function F.Destroy(G)
+function G.Destroy(H)
 task.spawn(function()
 if aw.OnDestroyCallback then
 task.spawn(function()
@@ -39619,16 +39630,31 @@ return
 end)
 end
 
-return F
+return G
 end
 function aw.Destroy(C)
 return aw:Close():Destroy()
 end
+
+
+function aw.SetMinimized(C,F)
+if aw.Destroyed then return end
+if F then
+if aw.Closed then return end
+aw.Minimized=true
+if aw.CancelToggleInteraction then aw.CancelToggleInteraction()end
+aw.IsToggleDragging=false
+av.WindUI.CurrentInput=nil
+return aw:Close(true)
+end
+if not aw.Closed then return end
+return aw:Open(true)
+end
 function aw.Toggle(C)
 if aw.Closed then
-aw:Open()
+aw:SetMinimized(false)
 else
-aw:Close()
+aw:SetMinimized(true)
 end
 end
 
@@ -40584,10 +40610,8 @@ end
 return am(an,ao)
 end
 function ai.SetVisible(an,ao)
-if ao then return an:Open()end
-return an:Close()
+return an:SetMinimized(not ao)
 end
-function ai.SetMinimized(an,ao)return an:SetVisible(not ao)end
 return ai
 end
 
